@@ -17,6 +17,8 @@ const DATE_OPTIONS = [
   { value:'', label:'All Time' },
   { value:'this_month', label:'This Month' },
   { value:'last_month', label:'Last Month' },
+  { value:'this_pay_period', label:'This Pay Period' },
+  { value:'last_pay_period', label:'Last Pay Period' },
   { value:'this_quarter', label:'This Quarter' },
   { value:'this_year', label:'This Year' },
   { value:'custom', label:'Custom Range' },
@@ -26,6 +28,19 @@ function getDateRange(filter, start, end) {
   const now = new Date(); const y = now.getFullYear(); const m = now.getMonth()
   if (filter==='this_month') return [new Date(y,m,1), new Date(y,m+1,0)]
   if (filter==='last_month') return [new Date(y,m-1,1), new Date(y,m,0)]
+  // Xantie pay periods are semi-monthly: 1st–15th and 16th–end of month.
+  if (filter==='this_pay_period') {
+    const isFirstHalf = now.getDate() <= 15
+    return isFirstHalf ? [new Date(y,m,1), new Date(y,m,15)] : [new Date(y,m,16), new Date(y,m+1,0)]
+  }
+  if (filter==='last_pay_period') {
+    const isFirstHalf = now.getDate() <= 15
+    if (isFirstHalf) {
+      const lm = m===0?11:m-1; const ly = m===0?y-1:y
+      return [new Date(ly,lm,16), new Date(ly,lm+1,0)]
+    }
+    return [new Date(y,m,1), new Date(y,m,15)]
+  }
   if (filter==='this_quarter') { const q=Math.floor(m/3); return [new Date(y,q*3,1), new Date(y,q*3+3,0)] }
   if (filter==='this_year') return [new Date(y,0,1), new Date(y,11,31)]
   if (filter==='custom'&&start&&end) return [new Date(start+'T00:00:00'), new Date(end+'T00:00:00')]
@@ -179,6 +194,22 @@ export default function TimeEntries() {
     } catch { return [{ col:'date', dir:'desc' }] }
   })
   const [dragIdx, setDragIdx] = useState(null)
+
+  // Refs to each day's Hours input so Tab/Enter jump straight from one Hours
+  // field to the next (skipping the billing toggle and description).
+  const hoursRefs = useRef([])
+  function focusHours(idx) {
+    const el = hoursRefs.current[idx]
+    if (el && el.isConnected) { el.focus(); if (el.select) el.select(); return true }
+    return false
+  }
+  function handleHoursKeyDown(e, i) {
+    if (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey)) {
+      if (focusHours(i + 1)) e.preventDefault()
+    } else if (e.key === 'Tab' && e.shiftKey) {
+      if (focusHours(i - 1)) e.preventDefault()
+    }
+  }
 
   useEffect(() => {
     const u = JSON.parse(sessionStorage.getItem('xantie_user') || '{}')
@@ -631,6 +662,7 @@ export default function TimeEntries() {
                   <div style={{display:'grid',gridTemplateColumns:'1fr 100px 1fr 32px',gap:'8px',alignItems:'center'}}>
                   <input type="date" value={day.date} onChange={e=>updateDay(day.id,'date',e.target.value)} style={{...inp,fontSize:'14px',padding:'8px 10px',colorScheme:'dark'}} className="hide-cal-icon"/>
                   <input type="number" step="0.25" placeholder="0.00" value={day.hours} onChange={e=>updateDay(day.id,'hours',e.target.value)}
+                    ref={el=>{ hoursRefs.current[i]=el }} onKeyDown={e=>handleHoursKeyDown(e,i)}
                     style={{...inp,fontSize:'14px',padding:'8px 10px'}}/>
                   <div style={{display:'flex',borderRadius:'8px',overflow:'hidden',border:'1px solid #252525',height:'38px'}}>
                     {[{v:'yes',label:'Bill.'},{v:'no',label:'Non-Bill.'}].map(o=>(
