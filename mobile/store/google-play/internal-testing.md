@@ -23,7 +23,12 @@ upload key. It lives under the same developer account, TheReiDev.
 | The signing key | Made 2026-12-29. Backup in `C:\Users\jeffe\xantie-crm-android-key`; the cloud build uses it from repo secrets |
 | The file to upload (`app-release.aab`) | Made by every **Mobile - Android** run, signed with that key |
 | Google Play developer account | TheReiDev, the same one as Team HQ |
-| The app in Play Console, testers, first upload | See the bottom of this file |
+| The app in Play Console | Created 2026-12-29 (app id 4972508032891536537), package `com.xantie.crm` |
+| Testers | The `HQ Testers` list and a new `Xantie CRM Testers` list (jeff@xantie.com) |
+| Releases | **1.0.0 (version code 1), live on internal testing since 2026-12-29** |
+| Install link | https://play.google.com/apps/internaltest/4701278769900903371 |
+
+Steps 1 to 3 below are done and kept for reference; only step 4 and "Later" still apply.
 
 ## Step 1. Create the app
 
