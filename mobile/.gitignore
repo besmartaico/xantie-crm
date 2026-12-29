@@ -1,0 +1,20 @@
+node_modules/
+
+# Gradle / Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/
+android/local.properties
+*.iml
+.idea/
+
+# Capacitor copies these in from www/ on sync — regenerated, not source
+android/app/src/main/assets/public/
+android/app/src/main/res/xml/config.xml
+
+# Never the upload key or anything that holds its password
+*.p12
+*.jks
+*.keystore
+keystore.properties

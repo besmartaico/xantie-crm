@@ -1,0 +1,22 @@
+{
+  "name": "xantie-crm-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Native Android shell for Xantie CRM. It loads https://crm.xantie.com in a web view and adds the native pieces (icon, splash, offline screen, hardware back button).",
+  "scripts": {
+    "sync": "cap sync",
+    "sync:android": "cap sync android",
+    "icons": "node scripts/make-icons.mjs",
+    "assets": "node scripts/make-icons.mjs && capacitor-assets generate --android --iconBackgroundColor \"#0a0a0a\" --iconBackgroundColorDark \"#0a0a0a\" --splashBackgroundColor \"#0a0a0a\" --splashBackgroundColorDark \"#0a0a0a\""
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.0",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "8.6.0",
+    "sharp": "0.34.4"
+  }
+}

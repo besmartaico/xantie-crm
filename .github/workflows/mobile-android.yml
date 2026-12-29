@@ -1,0 +1,172 @@
+# Builds the Xantie CRM Android app in the cloud.
+#
+# Runs when anything under /mobile changes, or by hand:
+#   GitHub > Actions > "Mobile - Android" > Run workflow.
+#
+# What you get from a run (bottom of the run page, "Artifacts"):
+#   xantie-crm-android-debug-apk        install on any Android phone to try the app
+#   xantie-crm-android-release-bundle   the bundle to upload to Google Play
+#
+# The release bundle is signed with the real upload key from these four
+# repository secrets (Settings > Secrets and variables > Actions). If they
+# are missing it is signed with a throwaway key, which proves the release
+# build works but CANNOT be uploaded to Google Play.
+#   ANDROID_KEYSTORE_BASE64     the upload keystore file, base64 encoded
+#   ANDROID_KEYSTORE_PASSWORD
+#   ANDROID_KEY_ALIAS
+#   ANDROID_KEY_PASSWORD
+# mobile/README.md explains where the key lives.
+#
+# Nothing here touches the website: Vercel deploys the Next.js app from the
+# repository root and never looks at /mobile.
+name: Mobile - Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'mobile/**'
+      - '!mobile/README.md'
+      - '!mobile/store/**'
+      - '.github/workflows/mobile-android.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  debug-apk:
+    name: Debug app (install on a phone)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install packages
+        working-directory: mobile
+        run: npm ci
+
+      - name: Copy the web folder and settings into the Android project
+        working-directory: mobile
+        run: npx cap sync android
+
+      - name: Build the debug app
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Keep the debug app
+        uses: actions/upload-artifact@v4
+        with:
+          name: xantie-crm-android-debug-apk
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+
+  release-bundle:
+    name: Release bundle for Google Play
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install packages
+        working-directory: mobile
+        run: npm ci
+
+      - name: Copy the web folder and settings into the Android project
+        working-directory: mobile
+        run: npx cap sync android
+
+      - name: Get the signing key
+        id: key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.p12"
+            echo "real=true" >> "$GITHUB_OUTPUT"
+            echo "Using the upload key from the repository secrets."
+          else
+            keytool -genkeypair -keystore "$RUNNER_TEMP/upload.p12" -storetype PKCS12 \
+              -storepass throwaway -keypass throwaway -alias throwaway \
+              -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Throwaway test key, O=Not for upload"
+            echo "real=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No upload key in the repository secrets yet. This bundle is signed with a throwaway key and cannot be uploaded to Google Play."
+          fi
+
+      - name: Build the release bundle
+        working-directory: mobile/android
+        env:
+          XANTIE_KEYSTORE_FILE: ${{ runner.temp }}/upload.p12
+          XANTIE_KEYSTORE_PASSWORD: ${{ steps.key.outputs.real == 'true' && secrets.ANDROID_KEYSTORE_PASSWORD || 'throwaway' }}
+          XANTIE_KEY_ALIAS: ${{ steps.key.outputs.real == 'true' && secrets.ANDROID_KEY_ALIAS || 'throwaway' }}
+          XANTIE_KEY_PASSWORD: ${{ steps.key.outputs.real == 'true' && secrets.ANDROID_KEY_PASSWORD || 'throwaway' }}
+          # Google Play needs a number that goes up with every upload.
+          XANTIE_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          export XANTIE_VERSION_NAME="$(node -p "require('../package.json').version")"
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon --stacktrace
+          echo "Built version $XANTIE_VERSION_NAME (code $XANTIE_VERSION_CODE)"
+
+      # mobile/upload-key-sha256.txt holds the fingerprint of the real upload
+      # key's certificate. A fingerprint is public, not a secret. Comparing
+      # against it catches a wrong or replaced key before Google Play does.
+      - name: Confirm the bundle is signed
+        env:
+          REAL_KEY: ${{ steps.key.outputs.real }}
+        run: |
+          AAB=mobile/android/app/build/outputs/bundle/release/app-release.aab
+          ls -l "$AAB"
+          jarsigner -verify "$AAB" | tee "$RUNNER_TEMP/verify.txt"
+          grep -q "jar verified" "$RUNNER_TEMP/verify.txt"
+          keytool -printcert -jarfile "$AAB" > "$RUNNER_TEMP/cert.txt"
+          grep -E 'Owner:|Valid from:|SHA1:|SHA256:' "$RUNNER_TEMP/cert.txt"
+          if [ "$REAL_KEY" = "true" ] && [ -f mobile/upload-key-sha256.txt ]; then
+            WANT="$(tr -d ':[:space:]' < mobile/upload-key-sha256.txt | tr 'a-f' 'A-F')"
+            GOT="$(grep -m1 'SHA256:' "$RUNNER_TEMP/cert.txt" | sed 's/.*SHA256://' | tr -d ':[:space:]' | tr 'a-f' 'A-F')"
+            if [ -z "$WANT" ] || [ "$WANT" != "$GOT" ]; then
+              echo "::error::The bundle is not signed with the expected upload key. Expected $WANT, got $GOT."
+              exit 1
+            fi
+            echo "Signed with the expected upload key."
+          fi
+
+      - name: Keep the bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.key.outputs.real == 'true' && 'xantie-crm-android-release-bundle' || 'xantie-crm-android-release-TEST-KEY-do-not-upload' }}
+          path: mobile/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+      - name: Remove the key file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.p12"

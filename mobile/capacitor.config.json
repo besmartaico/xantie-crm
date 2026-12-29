@@ -1,0 +1,15 @@
+{
+  "appId": "com.xantie.crm",
+  "appName": "Xantie CRM",
+  "webDir": "www",
+  "backgroundColor": "#0a0a0a",
+  "appendUserAgent": "XantieCRM-App/1.0",
+  "server": {
+    "url": "https://crm.xantie.com",
+    "errorPath": "offline.html",
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0a0a0a"
+  }
+}
