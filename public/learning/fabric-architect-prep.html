@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fabric architect interview prep</title>
+<meta name="claude:search" content="A study page for Microsoft Fabric architect interviews with a quiz game called Capacity Climb, flashcards, deep-dive notes and timed scenario drills. Players answer questions to scale a capacity from F2 to F2048 while wrong answers push a throttling meter. Styled like an engineering datasheet with a cobalt title strip. Also an interview cheat sheet, trivia game and flashcard deck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ecf8);--mut:light-dark(#4a5168,#a4acc4);--zone:light-dark(#eef2ff,#131a33);--line:light-dark(#c9d3f5,#26305a);--blue:#1240e0;--acc:light-dark(#1240e0,#7d9bff);--ok:light-dark(#0a7a3d,#4cd48a);--bad:light-dark(#c0241a,#ff7a70);--warn:light-dark(#a35b00,#ffb547)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.sg{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Consolas,monospace}html{scroll-padding-top:72px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.strip{background:var(--blue);color:#fff}
+.strip .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding-block:14px}
+.strip h1{font-size:clamp(24px,4vw,34px);font-weight:700}
+.strip p{margin:0;opacity:.85;font-size:14px;flex:1 1 260px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+nav.tabs a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:6px;border:1.5px solid rgba(255,255,255,.35);font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav.tabs a[aria-current=page]{background:#fff;color:var(--blue);border-color:#fff}
+</style>
+<header class="strip">
+<div class="wrap">
+<h1>Fabric architect prep</h1>
+<p>Play, drill and study for a Microsoft Fabric architecture interview. Fabric changes often: confirm limits and preview status on Microsoft Learn before you quote them.</p>
+<nav class="tabs" aria-label="Sections">
+<a href="#play">Capacity Climb</a>
+<a href="#cards">Flashcards</a>
+<a href="#learn">Deep dives</a>
+<a href="#scenarios">Scenario drills</a>
+</nav>
+</div>
+</header>
+
+<style>
+.view{display:none;padding-block:24px 56px}.view.on{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.chips button{min-height:38px;padding:6px 12px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px}
+@media(max-width:820px){.game{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--zone);border:1.5px solid var(--line);border-radius:10px;padding:18px}
+.sku{font:700 clamp(44px,8vw,72px)/1 "Space Grotesk",sans-serif;color:var(--acc)}
+.ladder{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin:12px 0 4px}
+.ladder i{height:12px;border-radius:2px;background:var(--line)}.ladder i.f{background:var(--acc)}
+.small{font-size:13px;color:var(--mut)}
+.meter{display:grid;gap:6px;margin-top:14px}
+.meter div{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;border:1.5px solid var(--line);font-size:14px}
+.meter div b{font-family:"Space Grotesk",sans-serif;width:22px}
+.meter div.now{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);font-weight:600}
+.meter div.now.dead{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:14px}
+.stats b{font:700 22px "Space Grotesk",sans-serif;display:block}
+.qtopic{font-size:13px;font-weight:600;color:var(--acc)}
+.q{font:600 clamp(19px,2.4vw,24px)/1.3 "Space Grotesk",sans-serif;margin:6px 0 16px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;padding:12px 14px;line-height:1.4}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.expl{margin-top:14px;padding:12px 14px;border-left:0;border-radius:6px;background:var(--bg);border:1.5px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.banner{font:700 26px/1.2 "Space Grotesk",sans-serif;margin-bottom:8px}
+</style>
+<main>
+<section id="v-play" class="view wrap" aria-labelledby="play-h">
+<h2 id="play-h" class="sg" style="font-size:clamp(26px,3.4vw,36px);margin-bottom:6px">Capacity Climb</h2>
+<p style="margin:0 0 14px;max-width:70ch">Each right answer scales your capacity one SKU, from F2 to F2048. Each wrong answer adds overage and pushes you through Fabric's real throttling stages. A right answer burns one stage back down. Reach stage 4 and the run ends in background rejection.</p>
+<div class="chips" id="playChips" role="group" aria-label="Topic"></div>
+<div class="game">
+<div class="panel">
+<div class="small">Current capacity</div>
+<div class="sku" id="sku">F2</div>
+<div class="ladder" id="ladder" aria-hidden="true"></div>
+<div class="small" id="ladderTxt">10 right answers to reach F2048</div>
+<div class="meter" id="meter"></div>
+<div class="stats"><div><b id="score">0</b>Correct</div><div><b id="streak">0</b>Streak</div><div><b id="best">F2</b>Best SKU</div></div>
+</div>
+<div class="panel" id="qpanel" aria-live="polite"></div>
+</div>
+</section>
+
+<style>
+.card{max-width:760px;min-height:280px;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px;border-radius:12px;border:2px solid var(--blue);background:var(--zone)}
+.card .front{font:600 clamp(20px,2.6vw,26px)/1.3 "Space Grotesk",sans-serif}
+.card .back{font-size:17px;border-top:1.5px solid var(--line);padding-top:14px}
+.prog{height:8px;background:var(--line);border-radius:4px;max-width:760px;margin:10px 0 16px}.prog i{display:block;height:100%;background:var(--acc);border-radius:4px}
+</style>
+<section id="v-cards" class="view wrap" aria-labelledby="cards-h">
+<h2 id="cards-h" class="sg" style="font-size:clamp(26px,3.4vw,36px);margin-bottom:6px">Flashcards</h2>
+<p style="margin:0 0 14px;max-width:70ch">Say the answer out loud before you reveal it. Cards you mark "Again" come back later in the deck.</p>
+<div class="chips" id="cardChips" role="group" aria-label="Topic"></div>
+<div class="small" id="cardCount"></div>
+<div class="prog"><i id="cardBar" style="width:0"></i></div>
+<div id="cardBox" aria-live="polite"></div>
+</section>
+
+<style>
+.toc{display:flex;gap:8px;padding:10px 0;margin-bottom:8px;border-bottom:1.5px solid var(--line)}
+.toc a{flex:none;color:var(--acc);font-weight:600;font-size:14px;padding:8px 10px;border-radius:6px;background:var(--zone);text-decoration:none}
+@media(min-width:900px){.toc{position:sticky;top:0;background:var(--bg);z-index:2}}
+.dd{padding:26px 0;border-bottom:1.5px solid var(--line)}
+.dd h3{font-size:clamp(22px,2.8vw,30px);margin-bottom:6px}
+.dd .lead{font-size:17px;max-width:72ch;color:var(--mut);margin:0 0 14px}
+.dd h4{font:600 17px "Space Grotesk",sans-serif;margin:18px 0 6px}
+.dd p,.dd li{max-width:75ch}.dd ul,.dd ol{padding-left:22px;margin:6px 0}.dd li{margin:4px 0}
+.say{background:var(--zone);border:1.5px solid var(--line);border-left-width:1.5px;border-radius:8px;padding:12px 16px;margin:14px 0 0;max-width:80ch}
+.say b{color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+th,td{border-bottom:1.5px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{font-family:"Space Grotesk",sans-serif;background:var(--zone)}
+.code{position:relative;margin:10px 0}.code pre{background:#0b1020;color:#dfe6ff;padding:16px;border-radius:8px;margin:0}
+.code button{position:absolute;top:8px;right:8px;min-height:34px;padding:4px 10px;font-size:13px;background:#1b2550;color:#fff;border-color:#33407a}
+.steps{display:grid;gap:6px;margin:10px 0}
+.steps div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;padding:10px 12px;border-radius:6px;border:1.5px solid var(--line)}
+@media(max-width:600px){.steps div{grid-template-columns:minmax(0,1fr)}}
+.steps div:nth-child(1){border-color:var(--ok)}.steps div:nth-child(2){border-color:var(--warn)}.steps div:nth-child(3),.steps div:nth-child(4){border-color:var(--bad)}
+.steps b{font-family:"Space Grotesk",sans-serif}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.flow span{background:var(--blue);color:#fff;padding:6px 10px;border-radius:6px;font-size:14px;font-weight:600}
+.flow em{font-style:normal;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1.5px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600;white-space:normal}.stack td:empty{display:none}.stack td.name{padding-inline-start:0;font-size:15px}.stack td.name::before{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<section id="v-learn" class="view wrap" aria-labelledby="learn-h">
+<h2 id="learn-h" class="sg" style="font-size:clamp(26px,3.4vw,36px);margin-bottom:6px">Deep dives</h2>
+<nav class="toc scroll" aria-label="Deep dive topics">
+<a href="#dd-onelake">OneLake</a><a href="#dd-short">Shortcuts vs mirroring</a><a href="#dd-cdc">Watermark and MERGE</a><a href="#dd-dl">Direct Lake fallback</a><a href="#dd-cap">Capacity and throttling</a><a href="#dd-sec">Security paths</a><a href="#dd-net">Networking and compliance</a><a href="#dd-spark">Environments and Spark</a>
+</nav>
+
+<article class="dd" id="dd-onelake">
+<h3>OneLake</h3>
+<p class="lead">One logical data lake per tenant, created automatically. Every Fabric engine reads and writes the same open-format files, so there is one copy of the data, not one per tool.</p>
+<h4>How it is organized</h4>
+<div class="flow"><span>Tenant</span><em>→</em><span>Domains</span><em>→</em><span>Workspaces</span><em>→</em><span>Items</span><em>→</em><span>Tables / Files</span></div>
+<ul>
+<li><b>Workspace</b> is the main security and capacity boundary. It is assigned to a capacity, and the capacity's region decides where the data physically lives.</li>
+<li><b>Items</b> are lakehouses, warehouses, eventhouses, mirrored databases and so on. A lakehouse has a managed <code>Tables</code> area (Delta tables) and an unmanaged <code>Files</code> area (anything).</li>
+<li><b>Domains</b> group workspaces by business area for governance and data mesh. They don't move data.</li>
+</ul>
+<h4>What's underneath</h4>
+<ul>
+<li>Built on <b>ADLS Gen2</b>, so the same APIs, SDKs and ABFS paths work: <code>abfss://&lt;workspace&gt;@onelake.dfs.fabric.microsoft.com/&lt;item&gt;.Lakehouse/Tables/&lt;table&gt;</code>. Azure Databricks, Azure Storage Explorer and the OneLake file explorer for Windows can all use it.</li>
+<li><b>Delta Parquet</b> is the table standard. Spark writes it, the Warehouse writes it, mirroring writes it, and Eventhouse data can be made available in OneLake. Iceberg tables can be brought in through shortcuts with metadata virtualization.</li>
+<li><b>OneCopy:</b> Spark, T-SQL, KQL and Power BI Direct Lake all read the same files. Nothing is copied between engines.</li>
+</ul>
+<h4>Cost, protection and region</h4>
+<ul>
+<li>Storage is billed per GB, separately from capacity compute. Reading and writing consumes capacity units (CUs).</li>
+<li>Soft delete keeps deleted files recoverable for a short period (7 days). A capacity-level BCDR setting replicates data to another region for disaster recovery, at extra cost.</li>
+<li>Multi-geo: capacities in different regions keep data resident in those regions.</li>
+</ul>
+<h4>Pitfalls interviewers like</h4>
+<ul>
+<li>Frequent small writes create many small Parquet files, which hurts Spark and Direct Lake. Plan table maintenance (OPTIMIZE, VACUUM).</li>
+<li>Copying raw data into several workspaces "for convenience" defeats OneCopy. Use shortcuts.</li>
+<li>Cross-region and cross-cloud reads cost egress and add latency.</li>
+</ul>
+<p class="say"><b>Say it like this:</b> "OneLake is OneDrive for data: one lake per tenant, organized by workspace, stored as open Delta Parquet on ADLS Gen2. Because every engine reads the same files, I design for one governed copy and use shortcuts instead of duplicating data between teams."</p>
+</article>
+
+<article class="dd" id="dd-short">
+<h3>Shortcuts vs mirroring</h3>
+<p class="lead">Shortcuts <b>point</b> at data where it already lives. Mirroring <b>replicates</b> an operational database into OneLake as Delta, continuously.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th></th><th>Shortcut</th><th>Mirroring</th></tr></thead>
+<tbody>
+<tr><td class="name"><b>What it is</b></td><td>A pointer, like a symbolic link, inside a lakehouse or KQL database</td><td>Managed, continuous replication from a source database</td></tr>
+<tr><td class="name"><b>Data copied?</b></td><td>No. Read from the source at query time</td><td>Yes. A read-only Delta replica in OneLake</td></tr>
+<tr><td class="name"><b>Typical sources</b></td><td>Other OneLake items, ADLS Gen2, Azure Blob, Amazon S3 and S3-compatible storage, Google Cloud Storage, Dataverse, and others</td><td>Azure SQL Database and Managed Instance, SQL Server, Azure Cosmos DB, Azure Database for PostgreSQL, Snowflake, Azure Databricks catalogs, open mirroring for any partner or custom source; the list grows</td></tr>
+<tr><td class="name"><b>Freshness</b></td><td>Live: you see what's at the source now</td><td>Near real time, driven by the source's change feed or CDC</td></tr>
+<tr><td class="name"><b>Format</b></td><td>Shows as a table only if it points at a Delta folder in <code>Tables</code>; otherwise files</td><td>Always Delta, plus an automatic SQL analytics endpoint</td></tr>
+<tr><td class="name"><b>Cost</b></td><td>No extra storage. Egress from other clouds applies; shortcut caching for S3 and GCS reduces it</td><td>Replication compute is free, and storage is free up to a limit tied to capacity size (about 1 TB per CU). Queries use CUs</td></tr>
+<tr><td class="name"><b>Whose identity?</b></td><td>OneLake-to-OneLake: the <b>caller's own</b> permissions on the target. External: the <b>credential stored on the shortcut's connection</b>, so anyone who can read the shortcut reads through it</td><td>The source connection's credential for replication; readers use workspace roles and SQL permissions in Fabric</td></tr>
+<tr><td class="name"><b>Best for</b></td><td>Data already in a lake in open formats; reusing another team's tables; gradual migrations</td><td>Operational databases you would otherwise build ETL for</td></tr>
+<tr><td class="name"><b>Watch out</b></td><td>Performance depends on the source and network. Deleting files through a shortcut with write access deletes them at the target</td><td>Source-side setup (change feed), unsupported data types and table limits. It's a replica, not a transformation layer</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Decision rule</h4>
+<ol>
+<li>Already Delta or Parquet in a lake (OneLake, ADLS, S3, GCS)? <b>Shortcut.</b></li>
+<li>In an operational database that mirroring supports? <b>Mirror.</b></li>
+<li>Neither, or you need to reshape it on the way in? <b>Pipeline, Copy job or notebook</b>, usually with an incremental pattern.</li>
+<li>Either way, transformations happen <b>after</b> landing: bronze to silver to gold with notebooks, Dataflow Gen2 or Warehouse T-SQL.</li>
+</ol>
+<p class="say"><b>Say it like this:</b> "Shortcuts virtualize, mirroring replicates. If the data is already in open format in a lake, I shortcut it and avoid a copy. If it's an operational database, I mirror it so I get near-real-time Delta without writing ETL. The security nuance: an external shortcut reads with the connection's credential, so I secure the shortcut item itself."</p>
+</article>
+
+<article class="dd" id="dd-cdc">
+<h3>Incremental loads: watermark and MERGE</h3>
+<p class="lead">Use the watermark to <b>capture</b> only the changed rows, and MERGE to <b>apply</b> them. Deduplicate before the merge, move the watermark only after the merge succeeds, and plan separately for deletes.</p>
+<h4>The pattern, step by step</h4>
+<ol>
+<li><b>Control table</b> with one row per source table: source name, watermark column, last value.</li>
+<li><b>Lookup the old watermark</b> and the <b>new high-water mark</b> (<code>MAX(ModifiedAt)</code> or <code>rowversion</code>). Capture the new mark <i>before</i> extracting so rows written mid-load aren't skipped or double-counted.</li>
+<li><b>Copy</b> rows where <code>col &gt; old AND col &lt;= new</code> into bronze, adding a load timestamp and batch id.</li>
+<li><b>Deduplicate</b> the batch to one row per key, then <b>MERGE</b> into silver.</li>
+<li><b>Update the watermark</b> only after the MERGE succeeds. A failed run then simply reprocesses the same window, and MERGE makes that safe (idempotent).</li>
+</ol>
+<div class="code"><button type="button" data-copy="c1">Copy</button><pre><code id="c1">-- Source query in the pipeline Copy activity
+SELECT * FROM dbo.Customers
+WHERE ModifiedAt &gt;  '@{activity('OldWM').output.firstRow.LastValue}'
+  AND ModifiedAt &lt;= '@{activity('NewWM').output.firstRow.NewValue}'</code></pre></div>
+<div class="code"><button type="button" data-copy="c2">Copy</button><pre><code id="c2">-- Spark SQL in a notebook: dedup, then upsert into silver
+CREATE OR REPLACE TEMP VIEW src AS
+SELECT * FROM (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY CustomerID ORDER BY ModifiedAt DESC) AS rn
+  FROM bronze.customers_batch
+) WHERE rn = 1;
+
+MERGE INTO silver.customers AS t
+USING src AS s
+  ON t.CustomerID = s.CustomerID
+WHEN MATCHED AND s.IsDeleted = 1 THEN DELETE
+WHEN MATCHED AND s.ModifiedAt &gt; t.ModifiedAt THEN UPDATE SET
+  t.Name = s.Name, t.Email = s.Email, t.ModifiedAt = s.ModifiedAt
+WHEN NOT MATCHED AND s.IsDeleted = 0 THEN
+  INSERT (CustomerID, Name, Email, ModifiedAt)
+  VALUES (s.CustomerID, s.Name, s.Email, s.ModifiedAt);</code></pre></div>
+<h4>Gotchas to name</h4>
+<ul>
+<li><b>Hard deletes are invisible</b> to a ModifiedAt watermark. Options: a soft-delete flag at the source, source CDC or change tracking, mirroring, or a periodic full key comparison.</li>
+<li><b>Duplicate keys in the batch</b> make MERGE fail with "multiple source rows matched". Always dedup first.</li>
+<li><b>Ties and late-arriving rows:</b> prefer <code>rowversion</code> over datetimes; watch time zones and clock skew; consider a small overlap window plus dedup.</li>
+<li><b>Updates that don't touch ModifiedAt</b> (bulk fixes, triggers off) are missed. Confirm the column is trustworthy.</li>
+<li><b>Schema drift:</b> decide whether to evolve the schema automatically or fail loudly.</li>
+</ul>
+<h4>Downstream: Delta Change Data Feed (silver to gold)</h4>
+<div class="code"><button type="button" data-copy="c3">Copy</button><pre><code id="c3">ALTER TABLE silver.customers SET TBLPROPERTIES (delta.enableChangeDataFeed = true);
+
+-- Only the rows that changed since table version 42
+SELECT * FROM table_changes('silver.customers', 42);
+-- _change_type: insert | update_preimage | update_postimage | delete</code></pre></div>
+<p>Built-in alternatives: Data Factory <b>Copy job</b> has an incremental mode that keeps the watermark for you, and <b>mirroring</b> removes the pattern entirely for supported databases.</p>
+<p class="say"><b>Say it like this:</b> "I capture with a watermark, using rowversion where I can and grabbing the new high-water mark before extracting. I land the batch in bronze, dedup to one row per key, and MERGE into silver. The watermark only moves after the merge commits, so reruns are safe. Deletes need their own answer: soft-delete flags, CDC or mirroring. Then Change Data Feed gives me incremental silver to gold."</p>
+</article>
+
+<article class="dd" id="dd-dl">
+<h3>Direct Lake: fallback and how to avoid it</h3>
+<p class="lead">Direct Lake loads Delta columns straight from OneLake into Power BI's in-memory engine on demand. It's fast only while it stays in Direct Lake. When it can't, a Direct Lake on SQL endpoint model silently falls back to DirectQuery through the SQL analytics endpoint, which is slower and uses more CUs.</p>
+<h4>How it works</h4>
+<ul>
+<li><b>Framing:</b> a "refresh" only points the model at the latest Delta table version. It's metadata, takes seconds and copies no data. Automatic updates can reframe when the Delta tables change.</li>
+<li><b>Transcoding:</b> columns are loaded into memory the first time a query needs them. Under memory pressure they're evicted and reloaded later. That makes cold queries slower, but it isn't fallback.</li>
+<li><b>Two flavors:</b> <i>Direct Lake on SQL endpoints</i> can fall back to DirectQuery. The newer <i>Direct Lake on OneLake</i> reads Delta directly, can combine tables from several items and doesn't fall back. Check its current availability.</li>
+</ul>
+<h4>What triggers fallback (Direct Lake on SQL endpoints)</h4>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Trigger</th><th>Why</th><th>Design fix</th></tr></thead>
+<tbody>
+<tr><td class="name">Model table is a <b>SQL view</b></td><td>Views exist only in the SQL engine; there are no Delta files to load</td><td>Materialize the view as a Delta table in gold with a notebook, pipeline or Warehouse procedure</td></tr>
+<tr><td class="name"><b>SQL-granular security</b> (RLS, CLS or OLS in the SQL endpoint or Warehouse) with single sign-on (SSO)</td><td>Direct Lake can't enforce SQL row filters itself, so it routes the query through SQL</td><td>Define RLS in the <b>semantic model</b> and use a <b>fixed identity</b> (cloud connection) for the Direct Lake source</td></tr>
+<tr><td class="name"><b>Guardrails exceeded</b> for the SKU</td><td>Each SKU caps Parquet files per table, row groups per table, rows per table and model size</td><td>OPTIMIZE to compact files, write larger row groups, pre-aggregate huge facts, drop unused columns, or size up the SKU. Check Microsoft's guardrail table for your SKU</td></tr>
+<tr><td class="name">Unsupported Delta features or data types</td><td>Some table features or types can't be transcoded</td><td>Check the current support list; cast or reshape in gold</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Detect it</h4>
+<ul>
+<li>Set the model's <code>DirectLakeBehavior</code> property to <b>DirectLakeOnly</b> in dev and test, so fallback becomes an error instead of a slow report. The options are Automatic, DirectLakeOnly and DirectQueryOnly.</li>
+<li>Power BI <b>Performance Analyzer</b> or the DAX query view shows DirectQuery queries. Traces (SQL Server Profiler, workspace monitoring, DAX Studio) show <i>DirectQuery Begin/End</i> events.</li>
+<li>In the Capacity Metrics app, report interactions that show up as heavy SQL analytics endpoint usage are a hint that queries are falling back.</li>
+</ul>
+<h4>Design checklist</h4>
+<ol>
+<li>Gold layer is a <b>star schema of physical Delta tables</b>, not views.</li>
+<li>Security for reports lives in the <b>semantic model</b>, with a fixed-identity connection.</li>
+<li>Gold tables are <b>compacted and V-Ordered</b> (read-optimized), with sensible partitioning. Over-partitioning creates many small files.</li>
+<li>Only needed columns, aggregated where possible, so the model stays within the SKU's guardrails and memory.</li>
+<li>Pre-warm key reports after framing if first-touch latency matters.</li>
+<li>For new models, consider Direct Lake on OneLake.</li>
+</ol>
+<p class="say"><b>Say it like this:</b> "Direct Lake is only fast if you stay in Direct Lake. The three classic fallback causes are views, SQL-side RLS with SSO, and exceeding the SKU guardrails. So I materialize gold as V-Ordered Delta tables, put RLS in the semantic model on a fixed identity, keep files compacted, and set DirectLakeOnly in test so fallback shows up as an error rather than a slow dashboard."</p>
+</article>
+
+<article class="dd" id="dd-cap">
+<h3>Capacity: smoothing, bursting and throttling</h3>
+<p class="lead">A capacity is a pool of compute (CUs, from F2 to F2048) shared by every workspace assigned to it. Fabric lets jobs burst past that pool and spreads the cost over time. Throttling starts when you've borrowed too much future capacity.</p>
+<h4>Key mechanics</h4>
+<ul>
+<li><b>Interactive vs background:</b> report queries and other user-triggered requests are interactive. Refreshes, pipelines, Spark jobs and scheduled work are background.</li>
+<li><b>Smoothing:</b> interactive usage is spread over at least <b>5 minutes</b>; background usage over <b>24 hours</b>. A heavy 2 a.m. job adds a slice of usage to every 30-second window for the next day and quietly raises the baseline your 9 a.m. reports run on.</li>
+<li><b>Bursting:</b> a job can use more than the SKU's nominal power right now. The excess becomes future usage (carryforward) through smoothing.</li>
+<li><b>Spark:</b> 1 CU = 2 Spark vCores, with bursting up to 3×. When Spark cores are exhausted, background jobs queue and interactive sessions are rejected (HTTP 430). Autoscale Billing for Spark can move Spark to pay-as-you-go, off the shared capacity.</li>
+</ul>
+<h4>Throttling stages (by how much future capacity is already used)</h4>
+<div class="steps">
+<div><b>Up to 10 min</b><span><b>Overage protection.</b> No user impact.</span></div>
+<div><b>10 to 60 min</b><span><b>Interactive delay.</b> New interactive requests are delayed (about 20 seconds). Reports feel slow.</span></div>
+<div><b>60 min to 24 h</b><span><b>Interactive rejection.</b> Interactive requests fail. Background jobs still run.</span></div>
+<div><b>Over 24 h</b><span><b>Background rejection.</b> Everything is rejected, including refreshes and pipelines.</span></div>
+</div>
+<h4>Getting out</h4>
+<ul>
+<li><b>Wait:</b> usage below 100% "burns down" the carryforward.</li>
+<li><b>Scale up temporarily:</b> more CUs burn the overage down faster.</li>
+<li><b>Pause and resume:</b> the accumulated overage is billed and throttling clears immediately.</li>
+<li><b>Reduce load:</b> reschedule or stagger background jobs, move a noisy workspace to another capacity, fix the expensive item, and use surge protection to cap background usage so interactive users keep working.</li>
+</ul>
+<h4>Reading the Capacity Metrics app</h4>
+<ol>
+<li><b>Compute page, utilization chart:</b> CU % over time, split into interactive and background, against the 100% line.</li>
+<li><b>Throttling tab:</b> interactive delay %, interactive rejection % and background rejection %. Crossing 100% on a line means that stage is active.</li>
+<li><b>Overages tab:</b> add %, burndown % and cumulative carryforward %. A rising cumulative line means you're digging deeper.</li>
+<li><b>Items matrix:</b> CU seconds by workspace, item and operation, plus users and duration. This is where you find the culprit.</li>
+<li><b>Timepoint detail</b> (drill through a spike): every interactive and background operation contributing to that 30-second window.</li>
+</ol>
+<p class="say"><b>Say it like this:</b> "Fabric smooths interactive work over five minutes and background work over 24 hours, and lets jobs burst. Throttling is based on how much future capacity you've used: past 10 minutes interactive is delayed, past an hour it's rejected, past 24 hours background is rejected too. To troubleshoot I go utilization, throttling, overages, items, then timepoint, and the fix is usually rescheduling or isolating heavy background work, not just buying a bigger SKU."</p>
+</article>
+
+<article class="dd" id="dd-sec">
+<h3>Security: which path enforces which rules</h3>
+<p class="lead">The same Delta table can be reached through several doors, and each door checks different rules. A common trap: you secure the SQL door, but a Contributor walks through the OneLake door and sees everything.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Access path</th><th>Who gets in</th><th>Rules enforced</th></tr></thead>
+<tbody>
+<tr><td class="name"><b>SQL analytics endpoint / Warehouse</b> (T-SQL, SSMS, reports in DirectQuery)</td><td>Workspace roles (Viewers can query), or an item share with <b>ReadData</b></td><td>SQL GRANT/DENY, RLS, CLS, OLS and dynamic data masking. <b>Only on this path.</b></td></tr>
+<tr><td class="name"><b>OneLake directly</b> (Spark notebooks, OneLake APIs, file explorer, shortcuts from other items)</td><td>Admin, Member and Contributor have full access. Others need <b>ReadAll</b> or a OneLake security role</td><td>OneLake security (data access) roles at folder and table level, with newer row and column support. <b>SQL RLS and CLS do not apply.</b> Admin, Member and Contributor bypass OneLake roles</td></tr>
+<tr><td class="name"><b>Power BI semantic model</b> (Import, or Direct Lake with fixed identity)</td><td>Viewer role, app audiences, users with Build</td><td>Model RLS and OLS, applied to <b>Viewers only</b>. Admin, Member and Contributor are not filtered</td></tr>
+<tr><td class="name"><b>Direct Lake with SSO</b></td><td>The report user's own identity</td><td>The user's data access is checked. If SQL RLS exists, the query falls back to DirectQuery and SQL rules apply</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Item permissions to know</h4>
+<ul>
+<li><b>Read:</b> see the item and connect. <b>ReadData:</b> query through SQL. <b>ReadAll:</b> read the OneLake files (Spark and APIs). <b>Build:</b> build reports on a semantic model. Plus Write and Reshare.</li>
+</ul>
+<h4>How to avoid the trap</h4>
+<ol>
+<li>Report consumers and analysts who need restricted data get <b>Viewer</b>, or an item share with Read + ReadData, <b>never ReadAll</b> or Contributor.</li>
+<li>Restrict the lake path with <b>OneLake security roles</b>, and define rules once there where your scenario supports it.</li>
+<li>Remember Contributors see everything. Put sensitive raw data in a <b>separate workspace</b> with a small set of engineers.</li>
+<li>Put report RLS in the <b>semantic model</b>, and test it with "View as role".</li>
+<li>Apply Purview <b>sensitivity labels</b> so protection follows the data into exports.</li>
+</ol>
+<p class="say"><b>Say it like this:</b> "Security in Fabric is per access path. SQL RLS only protects the SQL endpoint. Anyone with ReadAll or a Contributor role reads the Delta files directly in Spark and bypasses it. So I keep consumers at Viewer or Read + ReadData, use OneLake security roles for the lake path, separate sensitive raw data into its own workspace, and put report RLS in the semantic model, knowing it only filters Viewers."</p>
+</article>
+
+<article class="dd" id="dd-net">
+<h3>Networking and compliance</h3>
+<p class="lead">Answer in layers: identity first, then inbound, outbound, data at rest, residency, and governance and monitoring.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Layer</th><th>Controls</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="name"><b>Identity</b></td><td>Microsoft Entra ID, Conditional Access (MFA, compliant devices, locations), Entra groups for roles, service principals, workspace identity</td><td>Grant through groups, never individuals. Workspace identity avoids personal credentials in pipelines</td></tr>
+<tr><td class="name"><b>Inbound</b></td><td>Private Link at the <b>tenant</b> level (can block public internet access entirely) or the <b>workspace</b> level for specific workspaces</td><td>Tenant-wide blocking is strict: some features are limited and every user needs a private network path</td></tr>
+<tr><td class="name"><b>Outbound: Spark</b></td><td><b>Managed virtual network</b> plus <b>managed private endpoints</b> to Azure SQL, Storage, Key Vault and others</td><td>Side effect: starter pools aren't available, so Spark sessions take longer to start</td></tr>
+<tr><td class="name"><b>Outbound: firewalled storage</b></td><td><b>Trusted workspace access:</b> workspace identity plus a resource-instance rule on the ADLS Gen2 firewall, for shortcuts, pipelines and Copy</td><td>Requires an F SKU capacity and a workspace identity</td></tr>
+<tr><td class="name"><b>Outbound: private sources</b></td><td><b>On-premises data gateway</b> for on-premises sources; <b>virtual network data gateway</b> for Azure sources in your VNet (dataflows, semantic models, pipelines)</td><td>Cluster gateways for high availability; size them for throughput</td></tr>
+<tr><td class="name"><b>Exfiltration</b></td><td>Workspace outbound access protection; tenant settings for export, sharing, external data sharing and guest access</td><td>Delegate some settings to domain admins</td></tr>
+<tr><td class="name"><b>Data at rest and in transit</b></td><td>Encryption at rest by default (Microsoft-managed keys); customer-managed keys from Azure Key Vault where required; TLS in transit</td><td>Confirm current support for customer-managed keys for your items</td></tr>
+<tr><td class="name"><b>Residency and DR</b></td><td>Capacity region decides where data lives; multi-geo capacities; BCDR replication setting</td><td>Moving workspaces across regions has item restrictions</td></tr>
+<tr><td class="name"><b>Governance</b></td><td>Purview sensitivity labels (inherited downstream, enforced on export), DLP policies, audit logs, Purview Data Map lineage, endorsement, domains</td><td>Compliance certifications are listed in the Microsoft Trust Center</td></tr>
+</tbody>
+</table>
+</div>
+<p class="say"><b>Say it like this:</b> "I work in layers. Identity: Entra groups and Conditional Access. Inbound: Private Link at the workspace level where possible, tenant level if policy demands, knowing it limits features. Outbound: managed private endpoints for Spark, trusted workspace access for firewalled ADLS, gateways for on-premises and VNet sources. Then encryption with customer-managed keys if required, residency through capacity region, and Purview labels, DLP and audit for compliance."</p>
+</article>
+
+<article class="dd" id="dd-spark">
+<h3>Environments and Spark settings</h3>
+<p class="lead">An <b>Environment</b> item is the unit of Spark configuration: runtime, libraries, compute and Spark properties, versioned and promoted like code.</p>
+<h4>What an Environment holds</h4>
+<ul>
+<li><b>Runtime version</b> (Spark and Delta versions; for example Runtime 1.3 is Spark 3.5).</li>
+<li><b>Libraries:</b> public PyPI or Conda packages and custom <code>.whl</code>, <code>.jar</code> and <code>.tar.gz</code> files.</li>
+<li><b>Compute:</b> pool, node size, driver and executor cores and memory, dynamic executor allocation.</li>
+<li><b>Spark properties</b> and a resources folder.</li>
+<li>Attach it to notebooks and Spark job definitions, or set it as the workspace default. Changes take effect after <b>Publish</b>, which can take a few minutes. It's supported in Git and deployment pipelines.</li>
+</ul>
+<h4>Pools</h4>
+<ul>
+<li><b>Starter pool:</b> pre-warmed Medium nodes; sessions start in seconds. The default, and great for dev. Custom libraries add install time at session start.</li>
+<li><b>Custom pools:</b> choose node size and autoscale limits for heavy production jobs. They start cold, in a few minutes.</li>
+<li><b>Capacity-level pools:</b> capacity admins can define pools and turn off workspace-level customization to govern spending.</li>
+</ul>
+<h4>Performance and cost levers</h4>
+<ul>
+<li><b>High concurrency mode:</b> several notebooks share one Spark session (same user and settings). Faster starts, lower cost; pipelines can use it too.</li>
+<li><b>Native execution engine:</b> a vectorized engine for Spark SQL and DataFrames on Parquet and Delta. Enable it in the Environment; unsupported operations fall back to regular Spark.</li>
+<li><b>Resource profiles:</b> <i>writeHeavy</i> for ingestion (V-Order off), <i>readHeavyForSpark</i>, and <i>readHeavyForPBI</i> for gold tables that feed Direct Lake. Check the current default for new workspaces.</li>
+<li><b>Session settings:</b> use <code>%%configure</code> for per-session overrides. Avoid inline <code>%pip install</code> in scheduled runs; pin libraries in the Environment instead.</li>
+<li><b>Per-stage values</b> (lakehouse IDs, connection names): use Variable libraries with deployment pipelines, not hard-coding.</li>
+</ul>
+<p class="say"><b>Say it like this:</b> "I standardize on a few Environments per workload pattern, with pinned libraries and a set runtime, stored in Git and promoted through deployment pipelines. Dev uses the starter pool for fast startup; production jobs run on right-sized custom pools. Notebook-heavy teams use high concurrency, I turn on the native execution engine where it helps, and gold tables get a read-optimized profile for Direct Lake."</p>
+</article>
+</section>
+
+<style>
+.frame{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 18px}
+@media(max-width:700px){.frame{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.frame div{padding:10px;border-radius:6px;background:var(--zone);border:1.5px solid var(--line);font-size:14px}
+.frame b{display:block;font-family:"Space Grotesk",sans-serif;color:var(--acc)}
+.sctabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.sctabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.prompt{font:600 clamp(19px,2.4vw,24px)/1.3 "Space Grotesk",sans-serif;margin:0 0 12px}
+.timer{font:700 34px "Space Grotesk",sans-serif;color:var(--acc)}
+.check{display:grid;gap:6px;margin:10px 0}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:6px;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--blue)}
+.model p{max-width:78ch}.model h4{font:600 17px "Space Grotesk",sans-serif;margin:16px 0 4px}
+.fu dt{font-weight:600;margin-top:10px}.fu dd{margin:2px 0 0 0;color:var(--mut)}
+</style>
+<section id="v-scenarios" class="view wrap" aria-labelledby="sc-h">
+<h2 id="sc-h" class="sg" style="font-size:clamp(26px,3.4vw,36px);margin-bottom:6px">Scenario drills</h2>
+<p style="margin:0;max-width:72ch">Architect interviews judge how you think, not what you memorized. Use the same structure every time, say your trade-offs out loud, and close with how you'd measure success.</p>
+<div class="frame">
+<div><b>1. Clarify</b>30 seconds of questions: scale, freshness, users, constraints</div>
+<div><b>2. Frame</b>Restate the goal and what "good" looks like</div>
+<div><b>3. Architect</b>Walk the data left to right: ingest, store, transform, serve</div>
+<div><b>4. Decide</b>Name 2 or 3 key choices and why, versus the alternative</div>
+<div><b>5. Secure</b>Identity, access paths, governance</div>
+<div><b>6. Operate</b>CI/CD, monitoring, capacity and cost</div>
+<div><b>7. Roll out</b>Phases, validation, risks</div>
+<div><b>8. Close</b>Success metrics and what you'd verify first</div>
+</div>
+<div class="sctabs" id="scTabs" role="group" aria-label="Scenario"></div>
+<div id="scBox"></div>
+</section>
+</main>
+
+<script>
+{
+const T={one:'OneLake',sm:'Shortcuts & mirroring',cdc:'Incremental loads',dl:'Direct Lake',cap:'Capacity',sec:'Security',net:'Networking',spk:'Spark',arc:'Architecture'};
+const Q=[
+['one','How many OneLake instances does a Fabric tenant have?',['Exactly one, created automatically','One per workspace','One per capacity','One per domain'],'One logical lake per tenant. Workspaces and items are folders inside it.'],
+['one','What is the default table format in OneLake?',['Delta Parquet','CSV','Avro','ORC'],'Every engine writes and reads Delta Parquet, which is what makes OneCopy possible.'],
+['one','OneLake is built on which Azure storage service?',['ADLS Gen2','Azure Files','Azure Cosmos DB','Azure SQL Database'],'So ADLS APIs, SDKs and abfss:// paths work against OneLake.'],
+['one','What does "OneCopy" mean in Fabric?',['Spark, SQL, KQL and Power BI read the same stored files without duplicating them','Each engine keeps one private copy','Fabric keeps one backup copy per table','Each workspace gets one copy of shared data'],'One governed copy serves every engine. Shortcuts extend that across workspaces and clouds.'],
+['sm','Your data is already Delta files in ADLS Gen2. You want it in Fabric without copying. What do you use?',['A shortcut','Mirroring','A Copy job','Dataflow Gen2'],'Shortcuts point at data in place. Mirroring is for operational databases.'],
+['sm','You want a near-real-time Delta replica of an Azure SQL database with no ETL code. What do you use?',['Mirroring','A shortcut','A notebook scheduled every minute','The OneLake file explorer'],'Mirroring reads the source change feed and keeps a read-only Delta replica in OneLake.'],
+['sm','For an Amazon S3 shortcut, whose identity reads the source data?',['The credential stored in the shortcut\'s connection','Each reader\'s own Entra identity','The workspace admin\'s identity','Anonymous access'],'External shortcuts use the connection credential, so anyone who can read the shortcut reads through it. Secure the shortcut item itself.'],
+['sm','For a OneLake-to-OneLake shortcut, whose permissions are checked?',['The caller\'s own permissions on the target item','The shortcut creator\'s permissions','No permissions are checked','The capacity admin\'s permissions'],'Internal shortcuts pass the caller\'s identity through to the target.'],
+['sm','How is mirroring storage billed?',['Free up to a limit tied to capacity size (about 1 TB per CU), then normal OneLake rates','Always billed at premium rates','Unlimited and free','Billed twice, once per copy'],'Replication compute is free too. Querying the mirrored data uses CUs.'],
+['sm','You have write access through a shortcut and delete a file in it. What happens?',['The file is deleted at the target location','Only the shortcut link is removed','Deletes through shortcuts are always blocked','The file goes to a Fabric-only recycle bin and the target is untouched'],'Shortcuts are live pointers. Deleting the shortcut itself is different: that removes only the link.'],
+['cdc','When should a pipeline update its watermark value?',['Only after the load and MERGE succeed','Before extracting any rows','At the very start of each run','Never; it\'s derived each time'],'Moving it last makes reruns safe: a failed run just reprocesses the same window.'],
+['cdc','MERGE fails with "multiple source rows matched". What\'s the fix?',['Deduplicate the source to one row per key before MERGE','Partition the target by date','Run VACUUM first','Scale up the capacity'],'Use ROW_NUMBER() over the key, ordered by ModifiedAt descending, and keep row 1.'],
+['cdc','Which change does a ModifiedAt watermark miss?',['Hard deletes in the source','New inserts','Updates that set ModifiedAt','Late updates inside the window'],'Deleted rows have no ModifiedAt to find. Use soft-delete flags, CDC, mirroring or a key comparison.'],
+['cdc','Why capture the new high-water mark before extracting?',['So rows written during the load aren\'t skipped or double-counted next run','Because it makes the copy faster','Because V-Order requires it','Because Delta requires a fixed version'],'The extract window is (old, new]. Rows that arrive later fall into the next window.'],
+['cdc','Which values appear in Delta Change Data Feed\'s _change_type column?',['insert, update_preimage, update_postimage, delete','add, remove','I, U, D','create, alter, drop'],'Turn on delta.enableChangeDataFeed, then read table_changes() from a version or timestamp.'],
+['dl','A Direct Lake model table is built on a SQL view in the SQL analytics endpoint. What happens?',['Queries fall back to DirectQuery','It loads in Direct Lake as normal','The model refuses to save','The view is imported nightly'],'Views exist only in the SQL engine. Materialize them as Delta tables in gold.'],
+['dl','Which setting turns silent DirectQuery fallback into a visible error?',['DirectLakeBehavior = DirectLakeOnly','StorageMode = Import','A capacity setting called Fallback = Off','Turning V-Order on'],'Use it in dev and test so fallback shows up before users find it.'],
+['dl','What is "framing" in Direct Lake?',['Pointing the model at the latest Delta table version, a metadata-only refresh','A full import of the data','Vacuuming old Parquet files','Creating table partitions'],'Framing takes seconds and copies no data. Columns load into memory on demand afterwards.'],
+['dl','Where should report RLS live to keep a Direct Lake on SQL endpoint model in Direct Lake?',['In the semantic model, with a fixed-identity connection','In the SQL analytics endpoint','In OneLake folder permissions only','In the on-premises gateway'],'SQL-side RLS with SSO forces queries through SQL, which means DirectQuery.'],
+['dl','Which of these does NOT cause DirectQuery fallback?',['Memory pressure evicting columns','Too many Parquet files per table for the SKU','A model table built on a SQL view','SQL endpoint RLS with SSO'],'Eviction makes the next query reload columns (a slower cold query), but it stays in Direct Lake.'],
+['dl','What\'s the best way to prepare gold tables for Direct Lake?',['Compact with OPTIMIZE and use V-Order, with fewer, larger row groups','Many small files for parallel reads','Partition every table by day','Store gold as CSV'],'Fewer, larger, read-optimized files keep you inside the guardrails and speed up transcoding.'],
+['cap','Background operations are smoothed over how long?',['24 hours','5 minutes','1 hour','7 days'],'That\'s why a big nightly job raises the baseline for the whole next day.'],
+['cap','Interactive operations are smoothed over at least how long?',['5 minutes','24 hours','30 seconds','1 hour'],'Short smoothing keeps interactive usage close to when it happened.'],
+['cap','30 minutes of future capacity is already consumed. Which stage are you in?',['Interactive delay','Overage protection','Interactive rejection','Background rejection'],'10 to 60 minutes: new interactive requests are delayed.'],
+['cap','3 hours of future capacity is consumed. What happens?',['Interactive requests are rejected; background jobs still run','Everything is rejected','No visible impact','Interactive requests are only delayed'],'60 minutes to 24 hours is interactive rejection.'],
+['cap','More than 24 hours of future capacity is consumed. What happens?',['Background rejection: all requests are rejected','Interactive delay only','Nothing until the next day','Only Spark is blocked'],'Even refreshes and pipelines fail until usage burns down.'],
+['cap','What happens when you pause an overloaded capacity?',['The accumulated overage is billed and throttling clears','The overage is forgiven for free','Throttling gets worse','You can\'t pause while throttled'],'Pause and resume is a quick, but paid, reset.'],
+['cap','How many Spark vCores does 1 CU provide?',['2, with bursting up to 3×','1','4','8'],'So an F64 has 128 Spark vCores, burstable to 384.'],
+['cap','Which Capacity Metrics page shows every operation in one 30-second window?',['Timepoint detail','The Storage page','Tenant settings','The OneLake catalog'],'Drill through from a spike on the utilization chart.'],
+['sec','RLS is defined in the SQL analytics endpoint. A workspace Contributor reads the table in a Spark notebook. What do they see?',['All rows, because the OneLake path doesn\'t apply SQL RLS','Only the rows RLS allows','An access-denied error','An empty table'],'SQL RLS protects only the SQL path. Contributors read Delta files directly.'],
+['sec','Which item permission lets a user read OneLake files with Spark?',['ReadAll','ReadData','Build','Reshare'],'ReadData is SQL-only. ReadAll opens the lake path.'],
+['sec','Who does Power BI semantic model RLS filter?',['Viewers and Build-only users, not Admin, Member or Contributor','Everyone, including workspace admins','Only workspace admins','Nobody in Direct Lake'],'Test with "View as role"; editors always see all data.'],
+['sec','Who do OneLake security (data access) roles restrict?',['Viewers and users with item Read permission on the OneLake path','Workspace Admins','Contributors','The gateway service account'],'Admin, Member and Contributor bypass OneLake roles, which is why sensitive data needs its own workspace.'],
+['net','Spark must reach an Azure SQL database that has no public access. What do you use?',['A managed private endpoint in a managed virtual network','The on-premises data gateway','Allow-listing the user\'s IP address','A shortcut'],'Managed private endpoints give Spark private outbound access.'],
+['net','Pipelines and shortcuts need a firewall-enabled ADLS Gen2 account, using workspace identity. What feature is this?',['Trusted workspace access','Tenant-level Private Link','Conditional Access','External data sharing'],'Add a resource-instance rule on the storage firewall for the workspace identity.'],
+['net','What\'s a side effect of using a managed virtual network for Spark?',['Starter pools aren\'t available, so sessions start slower','Spark is disabled','Direct Lake turns off','Delta can\'t be written'],'Plan for cold-start time in SLAs when private networking is required.'],
+['spk','How do several notebooks share one Spark session?',['High concurrency mode','Starter pool','Native execution engine','Publishing the environment'],'Same user and settings; faster starts and lower cost.'],
+['spk','Where should you pin libraries and Spark settings for production jobs?',['An Environment item attached to notebooks and jobs','%pip install in each notebook','A tenant setting','Capacity settings'],'Environments are versioned in Git and promoted through deployment pipelines.'],
+['spk','Which resource profile suits gold tables that feed Power BI?',['readHeavyForPBI','writeHeavy','readHeavyForSpark','There are no profiles'],'Read-optimized profiles turn on V-Order for faster Direct Lake reads.'],
+['arc','From which F SKU can users with free licenses view Power BI content?',['F64','F2','F32','F256'],'Below F64, report viewers need Pro or Premium Per User licenses.'],
+['arc','Another domain in your tenant needs read access to your gold tables without a copy. What do you use?',['OneLake shortcuts plus scoped permissions','Export to CSV each night','Mirroring','A shared mailbox'],'Consumers query on their own capacity, which also simplifies chargeback.'],
+['arc','A partner in a different tenant needs read-only access without a copy. What do you use?',['External data sharing','Mirroring','Making them workspace Contributors','A Copy job'],'Data stays in your OneLake. Both tenants must enable it in admin settings.']
+];
+const C=[
+['one','OneLake in one sentence','One tenant-wide logical lake on ADLS Gen2, organized by workspace and item, storing tables as Delta Parquet so every engine reads one copy.'],
+['one','OneLake hierarchy','Tenant → domains → workspaces → items → Tables (Delta) / Files.'],
+['one','How is OneLake storage billed?','Per GB, separately from capacity compute. Reads and writes consume CUs.'],
+['sm','Shortcut vs mirroring in one line each','Shortcut: a pointer, no copy, live read. Mirroring: a continuous near-real-time Delta replica of an operational database.'],
+['sm','Which identity does an external shortcut use?','The credential on its cloud connection, so anyone who can read the shortcut reads through that identity.'],
+['sm','Mirroring cost model','Replication compute is free; storage is free up to about 1 TB per CU; queries use CUs.'],
+['sm','When do shortcuts show up as tables?','When they point at a Delta folder and sit in the lakehouse Tables area; otherwise they appear as files.'],
+['cdc','Watermark pattern, five steps','Control table → get old and new marks → copy (old, new] to bronze → dedup + MERGE into silver → update watermark after success.'],
+['cdc','Three ways to catch hard deletes','Soft-delete flag at the source, source CDC or change tracking (or mirroring), or a periodic full key comparison.'],
+['cdc','Why dedup before MERGE?','Multiple source rows for one key make MERGE fail. Keep the latest row per key.'],
+['cdc','Change Data Feed','delta.enableChangeDataFeed = true, then table_changes(table, version); _change_type shows insert, update pre/post-image or delete.'],
+['dl','Three classic Direct Lake fallback triggers','SQL views, SQL endpoint RLS/OLS with SSO, and exceeding SKU guardrails (files, row groups, rows, model size).'],
+['dl','DirectLakeBehavior options','Automatic (default, can fall back), DirectLakeOnly (errors instead), DirectQueryOnly.'],
+['dl','Framing vs transcoding','Framing: point the model at the latest Delta version (metadata only). Transcoding: load columns into memory on first use.'],
+['dl','How do you detect fallback?','Performance Analyzer or DAX query view, DirectQuery trace events, or set DirectLakeOnly in test.'],
+['cap','Smoothing windows','Interactive: at least 5 minutes. Background: 24 hours.'],
+['cap','The four throttling stages','≤10 min overage protection · 10–60 min interactive delay · 60 min–24 h interactive rejection · >24 h background rejection.'],
+['cap','Three ways out of throttling','Wait for burndown, scale up temporarily, or pause/resume (the overage is billed). Then fix or move the expensive workload.'],
+['cap','Capacity Metrics reading order','Utilization → throttling → overages → items matrix → timepoint detail.'],
+['cap','Spark and CUs','1 CU = 2 Spark vCores, bursting to 3×. When full, background jobs queue and interactive sessions get HTTP 430.'],
+['sec','Which rules apply on the SQL path?','SQL GRANT/DENY, RLS, CLS, OLS and dynamic data masking, only on the SQL endpoint and Warehouse path.'],
+['sec','Which rules apply on the OneLake path?','OneLake security roles. Not SQL RLS. Admin, Member and Contributor bypass them.'],
+['sec','ReadData vs ReadAll','ReadData: query through SQL. ReadAll: read the OneLake files with Spark or APIs.'],
+['sec','Who does semantic model RLS filter?','Viewers and Build-only users. Not Admin, Member or Contributor.'],
+['net','Networking in layers','Identity → inbound (Private Link) → outbound (managed private endpoints, trusted workspace access, gateways) → encryption → residency → governance.'],
+['net','Trusted workspace access','Workspace identity plus a resource-instance rule lets Fabric reach a firewall-enabled ADLS Gen2 account.'],
+['net','Private networking trade-off for Spark','A managed virtual network means no starter pools, so sessions start slower.'],
+['spk','What does an Environment contain?','Runtime version, libraries, compute settings, Spark properties and resources. Publish to apply; supported in Git.'],
+['spk','Starter vs custom pool','Starter: pre-warmed, starts in seconds, good for dev. Custom: sized for production, starts cold in minutes.'],
+['spk','High concurrency mode','Multiple notebooks share one Spark session (same user and settings): faster and cheaper.'],
+['arc','F64 licensing threshold','From F64 up, users with free licenses can view Power BI content. Below it, viewers need Pro or PPU.'],
+['arc','Cross-tenant sharing without copying','External data sharing: read-only, the data stays in the producer\'s OneLake, enabled by both tenants\' admins.']
+];
+const S=[
+{id:'migrate',n:'On-prem migration',p:'Design a platform for a company migrating from on-premises SQL Server, SSIS and Power BI to Fabric.',
+k:['Asked clarifying questions (volumes, SSIS count and complexity, freshness, users, compliance, skills)','Ingestion choice: mirroring where supported, otherwise Copy job or pipelines through the gateway, with incremental loads','Medallion layers and where Lakehouse vs Warehouse fit','Triage of SSIS packages instead of lift-and-shift','Gold served through Direct Lake semantic models','Workspace layout, dev/test/prod, Git and deployment pipelines','Capacity sizing, including the F64 viewer-licensing threshold','Security: Entra groups, Viewer for consumers, model RLS, sensitivity labels','Phased rollout with parallel runs and data reconciliation','Named risks and success metrics'],
+m:`<h4>1. Clarify (out loud, briefly)</h4><p>"Before I design, a few questions: roughly how much data and how many tables? How many SSIS packages, and are they mostly data movement or heavy logic like script tasks? How fresh does reporting need to be: nightly, hourly, near real time? How many report consumers, and do they have Pro licenses today? Any compliance or networking constraints, like no public endpoints? And what skills does the team have: mostly T-SQL, or some Python?"</p>
+<h4>2. Frame</h4><p>"So the goal is to retire SSIS and the on-premises reporting stack, land everything in OneLake, and keep or improve report performance and freshness, without a big-bang cutover."</p>
+<h4>3. Architecture, left to right</h4><p>"<b>Ingest:</b> where the SQL Server version supports it, I'd use <b>mirroring</b> through the on-premises data gateway. That gives near-real-time Delta replicas with no ETL code, and replication compute is free. Tables mirroring can't handle go through a <b>Copy job or pipeline</b> with a watermark incremental pattern. <b>Bronze</b> is the mirrored database plus a raw lakehouse. <b>Silver</b> is cleaned, conformed Delta built with notebooks, or Dataflow Gen2 if the team is low-code. <b>Gold</b> is a <b>Warehouse</b> star schema, because this team is T-SQL heavy and can port stored procedures. <b>Serve:</b> Power BI semantic models in <b>Direct Lake</b> over gold, so there are no import refreshes and data is fresh."</p>
+<h4>4. Key decisions and trade-offs</h4><p>"<b>SSIS:</b> I wouldn't lift and shift everything. I'd inventory the packages and sort them into four buckets: pure data movement is replaced by mirroring or Copy; T-SQL-heavy transforms move to Warehouse procedures; complex script tasks become notebooks; and a few legacy packages can keep running during transition by invoking SSIS from Data Factory. <b>Warehouse vs Lakehouse for gold:</b> Warehouse here for T-SQL skills and multi-table transactions; Lakehouse if the team is Spark-first. Both are Delta in OneLake, so it isn't a one-way door."</p>
+<h4>5. Security and governance</h4><p>"Entra groups mapped to workspace roles. Consumers are Viewers or app audiences. Report RLS lives in the semantic model, which also keeps Direct Lake from falling back. Purview sensitivity labels on gold, and workspaces grouped into domains like Sales and Finance."</p>
+<h4>6. Operations</h4><p>"Dev, test and prod workspaces with Git integration and deployment pipelines, and variable libraries for per-stage connections. <b>Capacity:</b> if most consumers don't have Pro licenses, production needs <b>F64 or higher</b>, because that's where free users can view content. A smaller dev capacity that's paused off-hours. The Capacity Metrics app from day one."</p>
+<h4>7. Rollout and risks</h4><p>"Phase 0 is the foundation: tenant settings, capacities, gateway cluster, workspaces, Git. Phase 1 is one subject area end to end, rebuilding its top reports and running in parallel with the old stack, with <b>reconciliation</b>: row counts, totals by period and report-level comparisons. Then domain-by-domain waves, decommissioning SSIS jobs as each one is proven. Risks: mirroring limitations on some data types, gateway throughput, report parity and change management for users."</p>
+<h4>8. Close</h4><p>"I'd measure success by SSIS packages retired, report load times, data freshness against the SLA, and capacity utilization staying under about 80% at peak."</p>`,
+f:[['Why not just lift and shift SSIS?','You carry over technical debt and pay for SSIS runtime. Triage keeps the easy wins (mirroring) and modernizes logic where it pays off, with a bridge for the rest.'],['How do you prove the numbers match?','Parallel run, automated reconciliation of row counts, sums and distinct keys per period, plus business sign-off on key reports.'],['What if the gateway becomes a bottleneck?','Cluster gateways, size the VMs, stagger loads, and move sources to the cloud or a VNet data gateway where possible.']]},
+{id:'throttle',n:'Slow reports and throttling',p:'Users say reports are slow and you see the capacity is throttling. How do you troubleshoot and fix it?',
+k:['Separated "capacity is throttled" from "this query or model is slow"','Used the Capacity Metrics app in order: utilization, throttling, overages, items, timepoint','Explained interactive vs background and 24-hour smoothing','Named the throttling stages and which one applies','Gave immediate mitigations with their trade-offs (scale up, pause/resume, move workspace, reschedule, surge protection)','Checked Direct Lake fallback (views, SQL RLS, guardrails)','Table health: small files, OPTIMIZE, V-Order','Workload-specific fixes (Spark pools, high concurrency, dataflows to notebooks)','Long-term isolation and capacity planning','Before-and-after metrics to prove the fix'],
+m:`<h4>1. Clarify</h4><p>"When did it start? Is it all reports or a few? All day, or at certain times? Did anything change recently, like new pipelines, a new dataflow or more users?"</p>
+<h4>2. Split the problem</h4><p>"There are two different problems that look the same to users: the <b>capacity is throttled</b>, so everything is delayed or rejected, or a <b>specific model or query is slow</b>. I need to know which one before I fix anything."</p>
+<h4>3. Diagnose with the Capacity Metrics app</h4><p>"On the <b>Compute</b> page I check utilization against 100% and whether the load is interactive or background. On the <b>Throttling</b> tab I see which stage we're in: past 10 minutes of future usage means interactive delay, past an hour means interactive rejection, past 24 hours means background rejection. On <b>Overages</b>, if cumulative carryforward keeps rising, we're digging deeper. Then the <b>Items matrix</b> sorted by CU seconds shows the culprit, and I drill to a <b>timepoint</b> on the spike to see every operation in that window. Very often the culprit is a background job, like a big Spark job or Dataflow Gen2 refresh, because background usage is smoothed over 24 hours. A 2 a.m. job raises the baseline all day, so the 9 a.m. report traffic tips it over."</p>
+<h4>4. Stop the bleeding</h4><p>"Depending on the stage: <b>scale up temporarily</b> so the overage burns down faster, or <b>pause and resume</b> to clear throttling immediately, knowing the accumulated overage gets billed. Move the noisy workspace to another capacity, reschedule or stagger heavy jobs, and turn on <b>surge protection</b> to cap background usage so interactive users keep working."</p>
+<h4>5. Fix the root causes</h4><p>"For the reports: check <b>Direct Lake fallback</b> with Performance Analyzer. Views, SQL-side RLS or exceeded guardrails push queries to DirectQuery, which is slow and expensive. Then the DAX and the number of visuals per page. For the tables: small files from frequent writes, so <b>OPTIMIZE and V-Order</b> on gold. For Spark: right-size pools, use <b>high concurrency</b>, or consider Autoscale Billing for Spark to take it off the shared capacity. Replace a heavy Dataflow Gen2 with a notebook if it dominates."</p>
+<h4>6. Prevent it</h4><p>"Separate capacities for BI and for heavy engineering, alerting on utilization, a scheduling calendar for background jobs, and chargeback so teams see their cost."</p>
+<h4>7. Close</h4><p>"I'd report back with before-and-after peak CU %, throttling minutes per day, and p95 report load time."</p>`,
+f:[['Why did a job at 2 a.m. hurt reports at 9 a.m.?','Background usage is smoothed over 24 hours, so the job adds load to every window of the next day.'],['Isn\'t a bigger SKU the easy answer?','It treats the symptom and doubles the cost. Fix the expensive item and isolate workloads first; scale if steady-state demand truly grew.'],['What does pause/resume actually do?','It bills the accumulated overage and resets the capacity, which clears throttling immediately.']]},
+{id:'share',n:'Share without copying',p:'Another business unit wants to use your team\'s data. How do you share it without copying?',
+k:['Clarified same tenant vs cross-tenant, read-only, granularity and freshness','OneLake shortcut to curated gold tables (a data product)','Explained that internal shortcuts check the caller\'s permissions','Scoped access: OneLake security roles or ReadAll vs ReadData','Alternatives: SQL endpoint access or semantic model with Build','External data sharing for another tenant','Discoverability: domains, OneLake catalog, endorsement','Data contract: schema stability, SLA, ownership','Who pays: queries run on the consumer\'s capacity','Handled sensitive columns and rows'],
+m:`<h4>1. Clarify</h4><p>"Are they in our tenant? Do they need read-only access? Whole tables, or a filtered subset? Do they want raw tables, SQL access or Power BI? Any sensitive columns?"</p>
+<h4>2. Frame</h4><p>"The goal is one governed copy: they get current data, we keep ownership, and nobody maintains export jobs."</p>
+<h4>3. Default answer: same tenant</h4><p>"We publish curated <b>gold</b> tables as a data product in our domain's workspace. They create a <b>OneLake shortcut</b> in their own lakehouse pointing at those tables: no copy, always current. For a OneLake-to-OneLake shortcut, the <b>caller's own permissions</b> are checked on our side, so we grant access deliberately: a <b>OneLake security role</b> scoped to just those tables, or ReadAll on the item if they need everything in it. Their queries run on <b>their</b> capacity, which makes chargeback simple."</p>
+<h4>4. Alternatives by consumer type</h4><p>"If they only need SQL, share the item with <b>Read and ReadData</b> and they query our SQL analytics endpoint, or use cross-database queries from their Warehouse. If they only need reports, share the <b>semantic model with Build</b> permission so they create their own reports, or a composite model, on our certified model."</p>
+<h4>5. Sensitive data</h4><p>"Don't rely on SQL RLS if they'll come in through the OneLake path, because it doesn't apply there. Either publish a gold table without the PII, or use OneLake security with row and column restrictions where supported. Purview sensitivity labels travel with the data."</p>
+<h4>6. Another tenant</h4><p>"Use <b>external data sharing</b>: read-only, the data stays in our OneLake, and both tenants' admins have to enable it."</p>
+<h4>7. Make it sustainable</h4><p>"A <b>data contract</b>: schema changes are versioned and announced, there's a freshness SLA and an owner. The tables are endorsed as certified and discoverable in the OneLake catalog under our domain. Purview lineage shows who depends on what."</p>
+<h4>8. Close</h4><p>"Success is zero copies, consumers onboarding without tickets to us, and no breaking schema changes."</p>`,
+f:[['How do you stop them seeing PII?','Publish a gold table without it, or use OneLake security column and row restrictions. SQL-only RLS doesn\'t protect the lake path.'],['What if they need to add their own columns?','They write derived tables in their own lakehouse; our source stays read-only to them.'],['What breaks this pattern?','Unannounced schema changes and deletes. Shortcuts are live, which is why the data contract matters.']]},
+{id:'notfabric',n:'When not to choose Fabric',p:'When would you not recommend Microsoft Fabric?',
+k:['Started with when Fabric is a strong fit','Heavy existing Databricks or Snowflake investment and mature platform teams','Need for low-level infrastructure control','GA vs preview diligence for required features','Cost model fit (capacity vs workload shape)','Multi-cloud data gravity or non-Microsoft BI standard','Proposed coexistence (mirroring, shortcuts) instead of all-or-nothing','Recommended a proof of concept with real metrics','Stayed balanced, without overselling or dismissing'],
+m:`<h4>1. Start with the fit</h4><p>"Fabric is a strong default when an organization is Microsoft- and Power BI-centric, wants SaaS simplicity instead of assembling services, and wants one place for engineering, warehousing and BI with a single security and capacity model."</p>
+<h4>2. Where I'd be cautious</h4><p>"<b>Heavy existing investment</b> in Databricks or Snowflake with a mature platform team, CI/CD and governance already working. Re-platforming may cost more than it returns. <b>Need for low-level control</b>: custom Spark builds, GPU clusters, specific network topologies or isolation that workspace or tenant Private Link doesn't satisfy. <b>Feature maturity</b>: if a requirement depends on something still in preview, a regulated environment may not accept that, so I'd verify GA status. <b>Cost shape</b>: capacity pricing suits steady, shared workloads; very spiky or tiny workloads can leave a capacity idle, although pause and Autoscale Billing for Spark help, and very large steady workloads should be priced against alternatives. <b>Multi-cloud data gravity</b>: most data in AWS or GCP with high egress, or a non-Microsoft BI standard like Tableau or Looker."</p>
+<h4>3. Usually it's not either/or</h4><p>"Fabric coexists well. Mirror Snowflake or an Azure Databricks catalog into Fabric so Power BI can use Direct Lake, or shortcut S3 and ADLS data, while engineering stays where it is. That often gets the BI benefits without a migration."</p>
+<h4>4. How I'd decide</h4><p>"Run a time-boxed proof of concept with real workloads, measure CU consumption in the Capacity Metrics app to size the SKU, check security and networking requirements against what's GA, and compare total cost of ownership, including the team's skills and the cost of migration."</p>
+<h4>5. Close</h4><p>"So my answer isn't 'never'. It's: Fabric where it simplifies, coexistence where another platform is entrenched, and a POC with real numbers before any big commitment."</p>`,
+f:[['Fabric vs Databricks?','Databricks offers deeper Spark and ML platform control. Fabric offers SaaS simplicity and tight Power BI integration. Many organizations combine them through mirroring and shortcuts.'],['How would you estimate capacity?','POC with representative jobs and report loads, read CU seconds in the Metrics app, add headroom for peaks, and validate with Microsoft\'s capacity estimator.'],['What about vendor lock-in?','Data is open Delta Parquet in ADLS-compatible storage, readable by other engines. That reduces lock-in compared with proprietary formats.']]}
+];
+
+const $=i=>document.getElementById(i);
+let st={view:'play',pt:'all',lvl:0,ov:0,score:0,streak:0,qi:null,ans:null,ct:'all',deck:[],cpos:0,show:false,sc:'migrate',rev:false,checks:{}};
+let best=0;try{best=+localStorage.getItem('fx-best')||0}catch(e){}
+const SKU=['F2','F4','F8','F16','F32','F64','F128','F256','F512','F1024','F2048'];
+const STG=[['Healthy','Under 100%: no carryforward'],['Overage protection','Up to 10 min borrowed: no user impact'],['Interactive delay','10–60 min borrowed: interactive delayed'],['Interactive rejection','60 min–24 h borrowed: interactive fails'],['Background rejection','Over 24 h borrowed: everything rejected']];
+const chips=(el,cur,fn)=>{el.innerHTML=['all',...Object.keys(T)].map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}">${k==='all'?'All topics':T[k]}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b)fn(b.dataset.k)}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pool=t=>Q.map((q,i)=>i).filter(i=>t==='all'||Q[i][0]===t);
+let asked=[];
+function nextQ(){const p=pool(st.pt);let left=p.filter(i=>!asked.includes(i));if(!left.length){asked=[];left=p}const i=left[Math.floor(Math.random()*left.length)];asked.push(i);st.qi=i;st.order=shuffle([0,1,2,3]);st.ans=null;save();drawPlay()}
+function drawPlay(){
+chips($('playChips'),st.pt,k=>{st.pt=k;asked=[];nextQ()});
+$('sku').textContent=SKU[st.lvl];$('best').textContent=SKU[best];$('score').textContent=st.score;$('streak').textContent=st.streak;
+$('ladder').innerHTML=SKU.map((s,i)=>`<i class="${i<=st.lvl?'f':''}"></i>`).join('');
+$('ladderTxt').textContent=st.lvl>=10?'Top of the ladder':`${10-st.lvl} more right answers to reach F2048`;
+$('meter').innerHTML=STG.map((s,i)=>`<div class="${i===st.ov?'now'+(i===4?' dead':''):''}"><b>${i}</b><span><b style="width:auto">${s[0]}</b> · ${s[1]}</span></div>`).join('');
+const P=$('qpanel');
+if(st.ov>=4){P.innerHTML=`<div class="banner" style="color:var(--bad)">Background rejection</div><p>Your capacity borrowed more than 24 hours of future CUs. You reached <b>${SKU[st.lvl]}</b> with ${st.score} correct. In real life: pause/resume (billed) or wait for burndown.</p><div class="row"><button type="button" class="primary" id="restart">Resume capacity</button></div>`;$('restart').onclick=reset;return}
+if(st.lvl>=10){P.innerHTML=`<div class="banner" style="color:var(--ok)">F2048 reached</div><p>Top SKU with ${st.score} correct and an overage stage of ${st.ov}. Try a single topic next, or go for a run with no wrong answers.</p><div class="row"><button type="button" class="primary" id="restart">Start a new climb</button></div>`;$('restart').onclick=reset;return}
+if(st.qi==null){nextQ();return}
+const q=Q[st.qi];
+P.innerHTML=`<div class="qtopic">${T[q[0]]}</div><div class="q">${q[1]}</div><div class="opts">${st.order.map(o=>`<button type="button" data-o="${o}" ${st.ans!=null?'disabled':''} class="${st.ans!=null?(o===0?'right':(o===st.ans?'wrong':'')):''}">${q[2][o]}</button>`).join('')}</div>${st.ans!=null?`<div class="expl"><b style="color:${st.ans===0?'var(--ok)':'var(--bad)'}">${st.ans===0?'Correct. Scaled up.':'Not quite. Overage added.'}</b> ${q[3]}</div><div class="row"><button type="button" class="primary" id="nextq">Next question</button><span class="small">Enter also works</span></div>`:''}`;
+P.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(+b.dataset.o));
+if(st.ans!=null){$('nextq').onclick=nextQ;$('nextq').focus()}
+}
+function answer(o){if(st.ans!=null)return;st.ans=o;if(o===0){st.score++;st.streak++;st.lvl=Math.min(10,st.lvl+1);st.ov=Math.max(0,st.ov-1);if(st.lvl>best){best=st.lvl;try{localStorage.setItem('fx-best',best)}catch(e){}}}else{st.streak=0;st.ov=Math.min(4,st.ov+1)}save();drawPlay()}
+function reset(){st.lvl=0;st.ov=0;st.score=0;st.streak=0;st.qi=null;asked=[];nextQ()}
+
+const known=(()=>{try{return JSON.parse(localStorage.getItem('fx-known')||'[]')}catch(e){return[]}})();
+function newDeck(){st.deck=shuffle(C.map((c,i)=>i).filter(i=>st.ct==='all'||C[i][0]===st.ct));st.cpos=0;st.show=false;st.done=0;save();drawCards()}
+function drawCards(){
+chips($('cardChips'),st.ct,k=>{st.ct=k;newDeck()});
+if(!st.deck.length){newDeck();return}
+const tot=st.deck.length,B=$('cardBox');
+$('cardCount').textContent=`${Math.min(st.done||0,tot)} of ${tot} cleared`;$('cardBar').style.width=Math.min(100,100*(st.done||0)/tot)+'%';
+if(st.cpos>=st.deck.length){B.innerHTML=`<div class="card"><div class="front">Deck cleared</div><div>Every card in this set is marked "Got it".</div><div class="row"><button type="button" class="primary" id="again">Shuffle and start again</button></div></div>`;$('again').onclick=newDeck;return}
+const c=C[st.deck[st.cpos]];
+B.innerHTML=`<div class="card"><div class="qtopic">${T[c[0]]}</div><div class="front">${c[1]}</div>${st.show?`<div class="back">${c[2]}</div>`:''}<div class="row">${st.show?`<button type="button" class="primary" id="got">Got it</button><button type="button" id="rep">Again</button>`:`<button type="button" class="primary" id="flip">Show answer</button>`}</div></div>`;
+if(st.show){$('got').onclick=()=>{st.cpos++;st.done=(st.done||0)+1;st.show=false;save();drawCards()};$('rep').onclick=()=>{const id=st.deck.splice(st.cpos,1)[0];st.deck.splice(Math.min(st.deck.length,st.cpos+3),0,id);st.show=false;save();drawCards()};$('got').focus()}
+else{$('flip').onclick=()=>{st.show=true;save();drawCards()};}
+}
+
+let tmr=null,left=180;
+function drawSc(){
+$('scTabs').innerHTML=S.map(s=>`<button type="button" data-s="${s.id}" aria-pressed="${s.id===st.sc}">${s.n}</button>`).join('');
+$('scTabs').onclick=e=>{const b=e.target.closest('button');if(b){st.sc=b.dataset.s;st.rev=false;stopT();left=180;save();drawSc()}};
+const s=S.find(x=>x.id===st.sc),ch=st.checks[s.id]||[];
+const got=ch.filter(Boolean).length;
+$('scBox').innerHTML=`<div class="panel"><div class="qtopic">Interviewer asks</div><p class="prompt">"${s.p}"</p>
+<div class="row"><span class="timer" id="tm">${fmt(left)}</span><button type="button" class="primary" id="tgo">${tmr?'Pause':'Start 3-minute answer'}</button><button type="button" id="trs">Reset timer</button></div>
+<p class="small" style="margin:8px 0 0">Answer out loud using the eight steps above. Then tick what you actually covered.</p></div>
+<h3 class="sg" style="font-size:20px;margin:20px 0 4px">What a strong answer covers <span class="small" id="scScore">(${got} of ${s.k.length})</span></h3>
+<div class="check">${s.k.map((k,i)=>`<label><input type="checkbox" data-c="${i}" ${ch[i]?'checked':''}><span>${k}</span></label>`).join('')}</div>
+<div class="row"><button type="button" class="primary" id="rev" aria-expanded="${st.rev}">${st.rev?'Hide model answer':'Show model answer'}</button></div>
+${st.rev?`<div class="model">${s.m}<h4>Follow-ups they'll likely ask</h4><dl class="fu">${s.f.map(f=>`<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl></div>`:''}`;
+$('scBox').querySelectorAll('[data-c]').forEach(c=>c.onchange=()=>{const a=st.checks[s.id]||(st.checks[s.id]=[]);a[+c.dataset.c]=c.checked;save();$('scScore').textContent=`(${a.filter(Boolean).length} of ${s.k.length})`});
+$('rev').onclick=()=>{st.rev=!st.rev;save();drawSc()};
+$('tgo').onclick=()=>{if(tmr){stopT()}else{tmr=setInterval(()=>{left=Math.max(0,left-1);const t=$('tm');if(t)t.textContent=fmt(left);if(!left)stopT()},1000)}$('tgo').textContent=tmr?'Pause':'Start 3-minute answer'};
+$('trs').onclick=()=>{stopT();left=180;$('tm').textContent=fmt(left);$('tgo').textContent='Start 3-minute answer'};
+}
+const fmt=x=>`${Math.floor(x/60)}:${String(x%60).padStart(2,'0')}`;
+function stopT(){clearInterval(tmr);tmr=null}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=$(b.dataset.copy).textContent;try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>{b.textContent='Select and copy'})}catch(err){b.textContent='Select and copy'}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&st.view==='play'&&st.ans!=null&&!(e.target.closest&&e.target.closest('button'))){nextQ()}});
+
+const views=['play','cards','learn','scenarios'];
+function route(){let h=location.hash.slice(1);let v=views.includes(h)?h:(h.startsWith('dd-')?'learn':null);if(!v)v=st.view||'play';st.view=v;views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));if(v==='play')drawPlay();if(v==='cards')drawCards();if(v==='scenarios')drawSc();if(h.startsWith('dd-')){const el=$(h);if(el)el.scrollIntoView()}save()}
+function save(){}
+function start(d){if(d&&d.st)Object.assign(st,d.st);window.claude?.hot?.snapshot?.(()=>({st}));addEventListener('hashchange',route);route()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

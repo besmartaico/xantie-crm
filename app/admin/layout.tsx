@@ -73,6 +73,7 @@ export default function AdminLayout({ children }) {
     { label: 'Feedback', href: '/admin/feedback' },
     // Participants (non-admins) see Health here; admins get it under the Admin section.
     ...(showHealth && user.role !== 'admin' ? [{ label: 'Health', href: '/admin/health' }] : []),
+    { label: 'Learning', href: '/admin/learning' },
     { label: 'Help', href: '/admin/help' },
   ]
 
