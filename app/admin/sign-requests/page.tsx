@@ -85,6 +85,7 @@ export default function SignRequestsListPage() {
                 <div style={{display:'flex',alignItems:'center',gap:'8px',flexWrap:'wrap'}}>
                   <span style={{color:'#fff',fontSize:'14px',fontWeight:600}}>{r.documentName || 'Untitled'}</span>
                   <span style={{background:meta.bg,color:meta.color,padding:'2px 8px',borderRadius:'5px',fontSize:'11px',fontWeight:700}}>{meta.label}</span>
+                  {r.linkId && <span title="Submitted through a public link" style={{background:'rgba(96,165,250,0.12)',color:'#60a5fa',padding:'2px 8px',borderRadius:'5px',fontSize:'11px',fontWeight:700}}>via link</span>}
                 </div>
                 <div style={{fontSize:'12px',color:'#6b7280',marginTop:'2px'}}>
                   {r.recipients && r.recipients.length

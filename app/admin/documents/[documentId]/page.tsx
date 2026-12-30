@@ -100,8 +100,15 @@ export default function DocumentDetailPage({ params }) {
             ) : (
               <span style={{background:'#2a2a2a',color:'#4b5563',border:'none',borderRadius:'8px',padding:'10px 18px',fontSize:'13px',fontWeight:700}}>Start signing process</span>
             )}
+            {fields.length > 0 ? (
+              <a href={'/admin/documents/' + resolvedParams.documentId + '/link'}
+                style={{background:'#1e1e1e',color:'#8DC63F',border:'1px solid rgba(141,198,63,0.4)',borderRadius:'8px',padding:'10px 18px',fontSize:'13px',fontWeight:700,textDecoration:'none'}}>Public link</a>
+            ) : (
+              <span style={{background:'#2a2a2a',color:'#4b5563',border:'none',borderRadius:'8px',padding:'10px 18px',fontSize:'13px',fontWeight:700}}>Public link</span>
+            )}
             <a href="/admin/sign-requests" style={{background:'#1e1e1e',color:'#9ca3af',border:'1px solid #252525',borderRadius:'8px',padding:'10px 18px',fontSize:'13px',fontWeight:600,textDecoration:'none'}}>All sign requests</a>
           </div>
+          <p style={{color:'#6b7280',fontSize:'12px',margin:'-14px 0 24px'}}><strong style={{color:'#9ca3af'}}>Start signing process</strong> emails named recipients. <strong style={{color:'#9ca3af'}}>Public link</strong> gives you one reusable link anyone can open, fill in, sign and submit; completions are emailed to you and stored here.</p>
 
           {fields.length > 0 && (
             <div style={{background:'#141414',border:'1px solid #1e1e1e',borderRadius:'12px',padding:'16px'}}>

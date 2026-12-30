@@ -2,23 +2,11 @@
 import { NextResponse } from 'next/server'
 import { put, list, del } from '@vercel/blob'
 import { Resend } from 'resend'
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
-import { downloadPdfFromDrive } from '@/lib/googleDrive'
+import { BLOB_PREFIX, getRequestById, addEvent, saveRequest, generateSignedPdf } from '@/lib/signRequests'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
-
-const BLOB_PREFIX = 'sign-requests/'
-
-async function getRequestById(id) {
-  const { blobs } = await list({ prefix: `${BLOB_PREFIX}${id}`, limit: 100 })
-  const match = blobs.find(b => b.pathname === `${BLOB_PREFIX}${id}.json`)
-  if (!match) return null
-  const res = await fetch(match.url)
-  const data = await res.json()
-  return { record: data, blobUrl: match.url }
-}
 
 // Gather all recipient sub-blobs for a request: { rid: { rid, values, consent, signedAt } }
 async function gatherRecipients(id) {
@@ -41,21 +29,6 @@ function mergeAllValues(record, recipientData) {
   return merged
 }
 
-function addEvent(record, type, message) {
-  if (!Array.isArray(record.events)) record.events = []
-  record.events.push({ at: new Date().toISOString(), type, message: message || '' })
-}
-
-async function saveRequest(record) {
-  const json = JSON.stringify(record)
-  await put(`${BLOB_PREFIX}${record.id}.json`, json, {
-    access: 'public',
-    contentType: 'application/json',
-    addRandomSuffix: false,
-    allowOverwrite: true,
-  })
-}
-
 async function saveRecipientBlob(requestId, rid, payload) {
   await put(`${BLOB_PREFIX}${requestId}/rcpt-${rid}.json`, JSON.stringify(payload), {
     access: 'public',
@@ -63,77 +36,6 @@ async function saveRecipientBlob(requestId, rid, payload) {
     addRandomSuffix: false,
     allowOverwrite: true,
   })
-}
-
-function dataUrlToBytes(dataUrl) {
-  const idx = dataUrl.indexOf(',')
-  if (idx === -1) return null
-  return Buffer.from(dataUrl.substring(idx + 1), 'base64')
-}
-
-async function generateSignedPdf(record, filenameSuffix) {
-  const origBytes = await downloadPdfFromDrive(record.documentId)
-  const pdfDoc = await PDFDocument.load(origBytes)
-  const pages = pdfDoc.getPages()
-  const helveticaFont = await pdfDoc.embedFont(StandardFonts.Helvetica)
-
-  for (const field of record.fields) {
-    const val = record.values[field.id]
-    if (!val) continue
-    const pageIdx = (field.page || 1) - 1
-    if (pageIdx < 0 || pageIdx >= pages.length) continue
-    const page = pages[pageIdx]
-    const { height: pageH } = page.getSize()
-    const fx = field.x
-    const fy = pageH - field.y - field.height
-    const fw = field.width
-    const fh = field.height
-
-    if (field.type === 'signature' || field.type === 'initials') {
-      const bytes = dataUrlToBytes(val)
-      if (!bytes) continue
-      let img
-      try { img = await pdfDoc.embedPng(bytes) } catch { try { img = await pdfDoc.embedJpg(bytes) } catch { img = null } }
-      if (!img) continue
-      page.drawImage(img, { x: fx, y: fy, width: fw, height: fh })
-    } else if (field.type === 'checkbox') {
-      // Draw a checkmark with two vector strokes (avoids standard-font glyph limits).
-      const t = Math.max(1.2, Math.min(fw, fh) * 0.12)
-      const p1 = { x: fx + fw * 0.22, y: fy + fh * 0.50 }
-      const p2 = { x: fx + fw * 0.42, y: fy + fh * 0.28 }
-      const p3 = { x: fx + fw * 0.80, y: fy + fh * 0.74 }
-      page.drawLine({ start: p1, end: p2, thickness: t, color: rgb(0, 0, 0) })
-      page.drawLine({ start: p2, end: p3, thickness: t, color: rgb(0, 0, 0) })
-    } else {
-      // Text/date: shrink to fit the box width, then center vertically.
-      const text = String(val)
-      const maxW = Math.max(2, fw - 6)
-      let fontSize = Math.min(fh * 0.7, 14)
-      const measured = helveticaFont.widthOfTextAtSize(text, fontSize)
-      if (measured > maxW) fontSize = Math.max(4, fontSize * (maxW / measured))
-      page.drawText(text, {
-        x: fx + 3,
-        y: fy + (fh - fontSize) / 2 + fontSize * 0.18,
-        size: fontSize,
-        font: helveticaFont,
-        color: rgb(0, 0, 0),
-      })
-    }
-  }
-
-  const signedBytes = await pdfDoc.save()
-  const dateStr = new Date().toISOString().split('T')[0]
-  const safeName = (record.signerName || 'signer').replace(/[^a-zA-Z0-9-_ ]/g, '').trim() || 'signer'
-  const origName = (record.documentName || 'document.pdf').replace(/\.pdf$/i, '')
-  const filename = `${origName} - ${safeName} - ${dateStr}${filenameSuffix||''}.pdf`
-
-  const blob = await put(filename, signedBytes, {
-    access: 'public',
-    contentType: 'application/pdf',
-    addRandomSuffix: true,
-  })
-
-  return { url: blob.url, pathname: blob.pathname, filename, bytes: signedBytes }
 }
 
 export async function GET(req, ctx) {
@@ -490,7 +392,7 @@ async function legacyPut(req, record, body) {
       try {
         const resend = new Resend(process.env.RESEND_API_KEY)
         const attachment = { filename: pdf.filename, content: Buffer.from(pdf.bytes).toString('base64') }
-        await resend.emails.send({
+        if (record.signerEmail) await resend.emails.send({
           from: process.env.RESEND_FROM_EMAIL || 'noreply@xantie.com',
           to: [record.signerEmail],
           subject: `Completed: ${record.documentName}`,
@@ -505,7 +407,7 @@ async function legacyPut(req, record, body) {
             </div>`,
           attachments: [attachment],
         })
-        signerEmailedFinal = true
+        signerEmailedFinal = !!record.signerEmail
         if (process.env.ADMIN_NOTIFICATION_EMAIL) {
           await resend.emails.send({
             from: process.env.RESEND_FROM_EMAIL || 'noreply@xantie.com',
@@ -551,6 +453,13 @@ export async function DELETE(_req, ctx) {
       const { blobs } = await list({ prefix: `${BLOB_PREFIX}${requestId}/rcpt-`, limit: 100 })
       await Promise.all(blobs.map(b => del(b.url)))
     } catch(e) { console.warn('failed to delete recipient sub-blobs:', e.message) }
+    // Public-link submissions also leave a completion marker under doc-links/<linkId>/.
+    if (found.record && found.record.linkId) {
+      try {
+        const { blobs } = await list({ prefix: `doc-links/${found.record.linkId}/sub-${requestId}`, limit: 10 })
+        await Promise.all(blobs.map(b => del(b.url)))
+      } catch(e) { console.warn('failed to delete link submission marker:', e.message) }
+    }
     return NextResponse.json({ success: true })
   } catch(e) {
     console.error('DELETE sign-request error:', e)

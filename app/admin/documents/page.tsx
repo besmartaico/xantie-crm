@@ -271,6 +271,7 @@ export default function DocumentsPage() {
           <a href={'/api/documents/raw/' + d.id} target="_blank" rel="noopener" style={ghostBtn}>Preview</a>
           {d.canManage && <a href={'/admin/documents/' + d.id + '/place-fields'} style={ghostBtn}>Place fields</a>}
           <a href={'/admin/documents/' + d.id} style={{...ghostBtn, background:'#8DC63F', color:'#0a0a0a', border:'none', fontWeight:700}}>Send to sign →</a>
+          {d.hasFields && <a href={'/admin/documents/' + d.id + '/link'} title="One reusable link anyone can open, fill in and sign" style={{...ghostBtn, color:'#8DC63F', borderColor:'rgba(141,198,63,0.4)'}}>Public link</a>}
           {d.canManage && <button onClick={()=>openShare(d)} style={{...ghostBtn, color:'#60a5fa', borderColor:'#1e3a5f'}}>Share</button>}
           {d.canManage && <button onClick={()=>openMove(d)} style={ghostBtn}>Move</button>}
           <button onClick={()=>doDuplicate(d)} disabled={duplicatingId===d.id} style={{...ghostBtn, border:'1px solid #252525', background:'none'}}>{duplicatingId===d.id?'Duplicating…':'Duplicate'}</button>

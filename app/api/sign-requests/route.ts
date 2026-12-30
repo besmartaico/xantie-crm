@@ -58,6 +58,7 @@ export async function GET() {
           signedCount,
           createdBy: data.createdBy,
           createdAt: data.createdAt,
+          linkId: data.linkId || null,
           status,
           signedPdfUrl: data.signedPdfUrl || null,
           completedAt: data.completedAt || null,
