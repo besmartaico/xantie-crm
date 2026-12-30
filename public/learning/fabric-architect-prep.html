@@ -4,155 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fabric architect interview prep</title>
-<meta name="claude:search" content="A study page for Microsoft Fabric architect interviews with a quiz game called Capacity Climb, flashcards, deep-dive notes and timed scenario drills. Players answer questions to scale a capacity from F2 to F2048 while wrong answers push a throttling meter. Styled like an engineering datasheet with a cobalt title strip. Also an interview cheat sheet, trivia game and flashcard deck.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ecf8);--mut:light-dark(#4a5168,#a4acc4);--zone:light-dark(#eef2ff,#131a33);--line:light-dark(#c9d3f5,#26305a);--blue:#1240e0;--acc:light-dark(#1240e0,#7d9bff);--ok:light-dark(#0a7a3d,#4cd48a);--bad:light-dark(#c0241a,#ff7a70);--warn:light-dark(#a35b00,#ffb547)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.sg{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
-pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Consolas,monospace}html{scroll-padding-top:72px}
-button{font:inherit;cursor:pointer;min-height:44px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px}
-button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="engine.css">
 </head>
 <body>
-
-<style>
-.strip{background:var(--blue);color:#fff}
-.strip .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding-block:14px}
-.strip h1{font-size:clamp(24px,4vw,34px);font-weight:700}
-.strip p{margin:0;opacity:.85;font-size:14px;flex:1 1 260px}
-nav.tabs{display:flex;flex-wrap:wrap;gap:6px;width:100%}
-nav.tabs a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:6px;border:1.5px solid rgba(255,255,255,.35);font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
-nav.tabs a[aria-current=page]{background:#fff;color:var(--blue);border-color:#fff}
-</style>
-<header class="strip">
-<div class="wrap">
-<h1>Fabric architect prep</h1>
-<p>Play, drill and study for a Microsoft Fabric architecture interview. Fabric changes often: confirm limits and preview status on Microsoft Learn before you quote them.</p>
-<nav class="tabs" aria-label="Sections">
-<a href="#play">Capacity Climb</a>
-<a href="#cards">Flashcards</a>
-<a href="#learn">Deep dives</a>
-<a href="#scenarios">Scenario drills</a>
-</nav>
-</div>
-</header>
-
-<style>
-.view{display:none;padding-block:24px 56px}.view.on{display:block}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
-.chips button{min-height:38px;padding:6px 12px;font-size:14px}
-.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
-.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px}
-@media(max-width:820px){.game{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--zone);border:1.5px solid var(--line);border-radius:10px;padding:18px}
-.sku{font:700 clamp(44px,8vw,72px)/1 "Space Grotesk",sans-serif;color:var(--acc)}
-.ladder{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin:12px 0 4px}
-.ladder i{height:12px;border-radius:2px;background:var(--line)}.ladder i.f{background:var(--acc)}
-.small{font-size:13px;color:var(--mut)}
-.meter{display:grid;gap:6px;margin-top:14px}
-.meter div{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;border:1.5px solid var(--line);font-size:14px}
-.meter div b{font-family:"Space Grotesk",sans-serif;width:22px}
-.meter div.now{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);font-weight:600}
-.meter div.now.dead{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
-.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:14px}
-.stats b{font:700 22px "Space Grotesk",sans-serif;display:block}
-.qtopic{font-size:13px;font-weight:600;color:var(--acc)}
-.q{font:600 clamp(19px,2.4vw,24px)/1.3 "Space Grotesk",sans-serif;margin:6px 0 16px}
-.opts{display:grid;gap:8px}
-.opts button{text-align:left;padding:12px 14px;line-height:1.4}
-.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
-.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
-.expl{margin-top:14px;padding:12px 14px;border-left:0;border-radius:6px;background:var(--bg);border:1.5px solid var(--line)}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
-.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
-.banner{font:700 26px/1.2 "Space Grotesk",sans-serif;margin-bottom:8px}
-.verdict{font:700 18px/1.3 "Space Grotesk",sans-serif;margin-bottom:6px}
-.fb{margin:8px 0 0}.fb b.ok{color:var(--ok)}.fb b.bad{color:var(--bad)}
-.ana{margin:10px 0 0;padding:10px 12px;border-radius:6px;background:var(--zone);border:1.5px solid var(--line)}.ana b{color:var(--acc)}
-.ibtn{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:38px;padding:4px 12px 4px 4px;font-size:14px;font-weight:600}
-.ibtn b{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font:700 15px "Space Grotesk",serif;flex:none}
-.more{margin-top:10px;padding:12px 14px;border-radius:6px;border:1.5px solid var(--line);background:var(--zone)}.more p{margin:0 0 8px;max-width:75ch}.more p:last-child{margin:0}.more a{color:var(--acc);font-weight:600}
-.opts button[aria-disabled=true]{cursor:default}
-.ac{text-decoration:underline dotted;text-decoration-color:var(--acc);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help;border-radius:3px}
-.ac:hover,.ac:focus-visible{background:color-mix(in srgb,var(--acc) 16%,transparent)}
-dialog.pop{border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:20px 22px;width:min(540px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.35)}
-dialog.pop::backdrop{background:rgba(0,0,0,.5)}
-.pop .term{font:700 30px/1.1 "Space Grotesk",sans-serif;color:var(--acc);margin-top:4px}.pop .exp{font-weight:600;margin:4px 0 8px}.pop p{margin:8px 0}
-</style>
+<header class="strip"><div class="wrap"><h1 id="courseTitle"></h1><p id="courseTagline"></p><nav class="tabs" aria-label="Sections" id="tabs"></nav></div></header>
 <main>
-<section id="v-play" class="view wrap" aria-labelledby="play-h">
-<h2 id="play-h" class="sg" style="font-size:clamp(26px,3.4vw,36px);margin-bottom:6px">Capacity Climb</h2>
-<p style="margin:0 0 14px;max-width:70ch">Each right answer scales your capacity one SKU, from F2 to F2048. Each wrong answer adds overage and pushes you through Fabric's real throttling stages. A right answer burns one stage back down. Reach stage 4 and the run ends in background rejection. Tap any dotted term for what it stands for.</p>
-<div class="chips" id="playChips" role="group" aria-label="Topic"></div>
-<div class="game">
-<div class="panel">
-<div class="small">Current capacity</div>
-<div class="sku" id="sku">F2</div>
-<div class="ladder" id="ladder" aria-hidden="true"></div>
-<div class="small" id="ladderTxt">10 right answers to reach F2048</div>
-<div class="meter" id="meter"></div>
-<div class="stats"><div><b id="score">0</b>Correct</div><div><b id="streak">0</b>Streak</div><div><b id="best">F2</b>Best SKU</div></div>
-</div>
-<div class="panel" id="qpanel" aria-live="polite"></div>
-</div>
-</section>
-
-<style>
-.card{max-width:760px;min-height:280px;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px;border-radius:12px;border:2px solid var(--blue);background:var(--zone)}
-.card .front{font:600 clamp(20px,2.6vw,26px)/1.3 "Space Grotesk",sans-serif}
-.card .back{font-size:17px;border-top:1.5px solid var(--line);padding-top:14px}
-.prog{height:8px;background:var(--line);border-radius:4px;max-width:760px;margin:10px 0 16px}.prog i{display:block;height:100%;background:var(--acc);border-radius:4px}
-</style>
-<section id="v-cards" class="view wrap" aria-labelledby="cards-h">
-<h2 id="cards-h" class="sg" style="font-size:clamp(26px,3.4vw,36px);margin-bottom:6px">Flashcards</h2>
-<p style="margin:0 0 14px;max-width:70ch">Say the answer out loud before you reveal it. Cards you mark "Again" come back later in the deck.</p>
-<div class="chips" id="cardChips" role="group" aria-label="Topic"></div>
-<div class="small" id="cardCount"></div>
-<div class="prog"><i id="cardBar" style="width:0"></i></div>
-<div id="cardBox" aria-live="polite"></div>
-</section>
-
-<style>
-.toc{display:flex;gap:8px;padding:10px 0;margin-bottom:8px;border-bottom:1.5px solid var(--line)}
-.toc a{flex:none;color:var(--acc);font-weight:600;font-size:14px;padding:8px 10px;border-radius:6px;background:var(--zone);text-decoration:none}
-@media(min-width:900px){.toc{position:sticky;top:0;background:var(--bg);z-index:2}}
-.dd{padding:26px 0;border-bottom:1.5px solid var(--line)}
-.dd h3{font-size:clamp(22px,2.8vw,30px);margin-bottom:6px}
-.dd .lead{font-size:17px;max-width:72ch;color:var(--mut);margin:0 0 14px}
-.dd h4{font:600 17px "Space Grotesk",sans-serif;margin:18px 0 6px}
-.dd p,.dd li{max-width:75ch}.dd ul,.dd ol{padding-left:22px;margin:6px 0}.dd li{margin:4px 0}
-.say{background:var(--zone);border:1.5px solid var(--line);border-left-width:1.5px;border-radius:8px;padding:12px 16px;margin:14px 0 0;max-width:80ch}
-.say b{color:var(--acc)}
-table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
-th,td{border-bottom:1.5px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
-th{font-family:"Space Grotesk",sans-serif;background:var(--zone)}
-.code{position:relative;margin:10px 0}.code pre{background:#0b1020;color:#dfe6ff;padding:16px;border-radius:8px;margin:0}
-.code button{position:absolute;top:8px;right:8px;min-height:34px;padding:4px 10px;font-size:13px;background:#1b2550;color:#fff;border-color:#33407a}
-.steps{display:grid;gap:6px;margin:10px 0}
-.steps div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;padding:10px 12px;border-radius:6px;border:1.5px solid var(--line)}
-@media(max-width:600px){.steps div{grid-template-columns:minmax(0,1fr)}}
-.steps div:nth-child(1){border-color:var(--ok)}.steps div:nth-child(2){border-color:var(--warn)}.steps div:nth-child(3),.steps div:nth-child(4){border-color:var(--bad)}
-.steps b{font-family:"Space Grotesk",sans-serif}
-.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
-.flow span{background:var(--blue);color:#fff;padding:6px 10px;border-radius:6px;font-size:14px;font-weight:600}
-.flow em{font-style:normal;color:var(--mut)}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1.5px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600;white-space:normal}.stack td:empty{display:none}.stack td.name{padding-inline-start:0;font-size:15px}.stack td.name::before{display:none}}
-</style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<section id="v-play" class="view wrap" aria-labelledby="play-h"></section>
+<section id="v-cards" class="view wrap" aria-labelledby="cards-h"></section>
 <section id="v-learn" class="view wrap" aria-labelledby="learn-h">
-<h2 id="learn-h" class="sg" style="font-size:clamp(26px,3.4vw,36px);margin-bottom:6px">Deep dives</h2>
-<nav class="toc scroll" aria-label="Deep dive topics">
-<a href="#dd-onelake">OneLake</a><a href="#dd-short">Shortcuts vs mirroring</a><a href="#dd-cdc">Watermark and MERGE</a><a href="#dd-dl">Direct Lake fallback</a><a href="#dd-cap">Capacity and throttling</a><a href="#dd-sec">Security paths</a><a href="#dd-net">Networking and compliance</a><a href="#dd-spark">Environments and Spark</a><a href="#dd-gloss">Glossary</a>
-</nav>
+<h2 id="learn-h" class="sg">Deep dives</h2>
+<nav class="toc scroll" id="toc" aria-label="Deep dive topics"></nav>
 
-<article class="dd" id="dd-onelake">
+<article class="dd" id="dd-onelake" data-short="OneLake">
 <h3>OneLake</h3>
 <p class="lead">One logical data lake per tenant, created automatically. Every Fabric engine reads and writes the same open-format files, so there is one copy of the data, not one per tool.</p>
 <h4>How it is organized</h4>
@@ -183,7 +48,7 @@ th{font-family:"Space Grotesk",sans-serif;background:var(--zone)}
 <p class="say"><b>Say it like this:</b> "OneLake is OneDrive for data: one lake per tenant, organized by workspace, stored as open Delta Parquet on ADLS Gen2. Because every engine reads the same files, I design for one governed copy and use shortcuts instead of duplicating data between teams."</p>
 </article>
 
-<article class="dd" id="dd-short">
+<article class="dd" id="dd-short" data-short="Shortcuts vs mirroring">
 <h3>Shortcuts vs mirroring</h3>
 <p class="lead">Shortcuts <b>point</b> at data where it already lives. Mirroring <b>replicates</b> an operational database into OneLake as Delta, continuously.</p>
 <div class="scroll">
@@ -212,7 +77,7 @@ th{font-family:"Space Grotesk",sans-serif;background:var(--zone)}
 <p class="say"><b>Say it like this:</b> "Shortcuts virtualize, mirroring replicates. If the data is already in open format in a lake, I shortcut it and avoid a copy. If it's an operational database, I mirror it so I get near-real-time Delta without writing ETL. The security nuance: an external shortcut reads with the connection's credential, so I secure the shortcut item itself."</p>
 </article>
 
-<article class="dd" id="dd-cdc">
+<article class="dd" id="dd-cdc" data-short="Watermark and MERGE">
 <h3>Incremental loads: watermark and MERGE</h3>
 <p class="lead">Use the watermark to <b>capture</b> only the changed rows, and MERGE to <b>apply</b> them. Deduplicate before the merge, move the watermark only after the merge succeeds, and plan separately for deletes.</p>
 <h4>The pattern, step by step</h4>
@@ -261,7 +126,7 @@ SELECT * FROM table_changes('silver.customers', 42);
 <p class="say"><b>Say it like this:</b> "I capture with a watermark, using rowversion where I can and grabbing the new high-water mark before extracting. I land the batch in bronze, dedup to one row per key, and MERGE into silver. The watermark only moves after the merge commits, so reruns are safe. Deletes need their own answer: soft-delete flags, CDC or mirroring. Then Change Data Feed gives me incremental silver to gold."</p>
 </article>
 
-<article class="dd" id="dd-dl">
+<article class="dd" id="dd-dl" data-short="Direct Lake fallback">
 <h3>Direct Lake: fallback and how to avoid it</h3>
 <p class="lead">Direct Lake loads Delta columns straight from OneLake into Power BI's in-memory engine on demand. It's fast only while it stays in Direct Lake. When it can't, a Direct Lake on SQL endpoint model silently falls back to DirectQuery through the SQL analytics endpoint, which is slower and uses more CUs.</p>
 <h4>How it works</h4>
@@ -300,7 +165,7 @@ SELECT * FROM table_changes('silver.customers', 42);
 <p class="say"><b>Say it like this:</b> "Direct Lake is only fast if you stay in Direct Lake. The three classic fallback causes are views, SQL-side RLS with SSO, and exceeding the SKU guardrails. So I materialize gold as V-Ordered Delta tables, put RLS in the semantic model on a fixed identity, keep files compacted, and set DirectLakeOnly in test so fallback shows up as an error rather than a slow dashboard."</p>
 </article>
 
-<article class="dd" id="dd-cap">
+<article class="dd" id="dd-cap" data-short="Capacity and throttling">
 <h3>Capacity: smoothing, bursting and throttling</h3>
 <p class="lead">A capacity is a pool of compute (CUs, from F2 to F2048) shared by every workspace assigned to it. Fabric lets jobs burst past that pool and spreads the cost over time. Throttling starts when you've borrowed too much future capacity.</p>
 <h4>Key mechanics</h4>
@@ -335,7 +200,7 @@ SELECT * FROM table_changes('silver.customers', 42);
 <p class="say"><b>Say it like this:</b> "Fabric smooths interactive work over five minutes and background work over 24 hours, and lets jobs burst. Throttling is based on how much future capacity you've used: past 10 minutes interactive is delayed, past an hour it's rejected, past 24 hours background is rejected too. To troubleshoot I go utilization, throttling, overages, items, then timepoint, and the fix is usually rescheduling or isolating heavy background work, not just buying a bigger SKU."</p>
 </article>
 
-<article class="dd" id="dd-sec">
+<article class="dd" id="dd-sec" data-short="Security paths">
 <h3>Security: which path enforces which rules</h3>
 <p class="lead">The same Delta table can be reached through several doors, and each door checks different rules. A common trap: you secure the SQL door, but a Contributor walks through the OneLake door and sees everything.</p>
 <div class="scroll">
@@ -364,7 +229,7 @@ SELECT * FROM table_changes('silver.customers', 42);
 <p class="say"><b>Say it like this:</b> "Security in Fabric is per access path. SQL RLS only protects the SQL endpoint. Anyone with ReadAll or a Contributor role reads the Delta files directly in Spark and bypasses it. So I keep consumers at Viewer or Read + ReadData, use OneLake security roles for the lake path, separate sensitive raw data into its own workspace, and put report RLS in the semantic model, knowing it only filters Viewers."</p>
 </article>
 
-<article class="dd" id="dd-net">
+<article class="dd" id="dd-net" data-short="Networking and compliance">
 <h3>Networking and compliance</h3>
 <p class="lead">Answer in layers: identity first, then inbound, outbound, data at rest, residency, and governance and monitoring.</p>
 <div class="scroll">
@@ -386,7 +251,7 @@ SELECT * FROM table_changes('silver.customers', 42);
 <p class="say"><b>Say it like this:</b> "I work in layers. Identity: Entra groups and Conditional Access. Inbound: Private Link at the workspace level where possible, tenant level if policy demands, knowing it limits features. Outbound: managed private endpoints for Spark, trusted workspace access for firewalled ADLS, gateways for on-premises and VNet sources. Then encryption with customer-managed keys if required, residency through capacity region, and Purview labels, DLP and audit for compliance."</p>
 </article>
 
-<article class="dd" id="dd-spark">
+<article class="dd" id="dd-spark" data-short="Environments and Spark">
 <h3>Environments and Spark settings</h3>
 <p class="lead">An <b>Environment</b> item is the unit of Spark configuration: runtime, libraries, compute and Spark properties, versioned and promoted like code.</p>
 <h4>What an Environment holds</h4>
@@ -413,54 +278,13 @@ SELECT * FROM table_changes('silver.customers', 42);
 </ul>
 <p class="say"><b>Say it like this:</b> "I standardize on a few Environments per workload pattern, with pinned libraries and a set runtime, stored in Git and promoted through deployment pipelines. Dev uses the starter pool for fast startup; production jobs run on right-sized custom pools. Notebook-heavy teams use high concurrency, I turn on the native execution engine where it helps, and gold tables get a read-optimized profile for Direct Lake."</p>
 </article>
-<article class="dd" id="dd-gloss">
-<h3>Glossary</h3>
-<p class="lead">Every abbreviation and bit of jargon used in the games and notes, with what it stands for and a real-life comparison. Anywhere on this page, tap a dotted term to see its entry without losing your place.</p>
-<div class="scroll">
-<table class="stack">
-<thead><tr><th>Term</th><th>Stands for</th><th>What it means</th></tr></thead>
-<tbody></tbody>
-</table>
-</div>
-</article>
 </section>
-
-<style>
-.frame{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 18px}
-@media(max-width:700px){.frame{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.frame div{padding:10px;border-radius:6px;background:var(--zone);border:1.5px solid var(--line);font-size:14px}
-.frame b{display:block;font-family:"Space Grotesk",sans-serif;color:var(--acc)}
-.sctabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.sctabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
-.prompt{font:600 clamp(19px,2.4vw,24px)/1.3 "Space Grotesk",sans-serif;margin:0 0 12px}
-.timer{font:700 34px "Space Grotesk",sans-serif;color:var(--acc)}
-.check{display:grid;gap:6px;margin:10px 0}
-.check label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:6px;cursor:pointer}
-.check input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--blue)}
-.model p{max-width:78ch}.model h4{font:600 17px "Space Grotesk",sans-serif;margin:16px 0 4px}
-.fu dt{font-weight:600;margin-top:10px}.fu dd{margin:2px 0 0 0;color:var(--mut)}
-</style>
-<section id="v-scenarios" class="view wrap" aria-labelledby="sc-h">
-<h2 id="sc-h" class="sg" style="font-size:clamp(26px,3.4vw,36px);margin-bottom:6px">Scenario drills</h2>
-<p style="margin:0;max-width:72ch">Architect interviews judge how you think, not what you memorized. Use the same structure every time, say your trade-offs out loud, and close with how you'd measure success.</p>
-<div class="frame">
-<div><b>1. Clarify</b>30 seconds of questions: scale, freshness, users, constraints</div>
-<div><b>2. Frame</b>Restate the goal and what "good" looks like</div>
-<div><b>3. Architect</b>Walk the data left to right: ingest, store, transform, serve</div>
-<div><b>4. Decide</b>Name 2 or 3 key choices and why, versus the alternative</div>
-<div><b>5. Secure</b>Identity, access paths, governance</div>
-<div><b>6. Operate</b>CI/CD, monitoring, capacity and cost</div>
-<div><b>7. Roll out</b>Phases, validation, risks</div>
-<div><b>8. Close</b>Success metrics and what you'd verify first</div>
-</div>
-<div class="sctabs" id="scTabs" role="group" aria-label="Scenario"></div>
-<div id="scBox"></div>
-</section>
+<section id="v-scenarios" class="view wrap" aria-labelledby="sc-h"></section>
 <dialog id="acPop" class="pop" aria-label="Glossary entry"></dialog>
 </main>
 
 <script>
-{
+window.COURSE=(()=>{
 const T={one:'OneLake',sm:'Shortcuts & mirroring',cdc:'Incremental loads',dl:'Direct Lake',cap:'Capacity',sec:'Security',net:'Networking',spk:'Spark',arc:'Architecture'};
 const Q=[
 {t:"one",q:"How many OneLake instances does a Fabric tenant have?",o:["Exactly one, created automatically", "One per workspace", "One per capacity", "One per domain"],e:"One logical lake per tenant. Workspaces and items are folders inside it.",w:["Workspaces are folders inside the single OneLake, each tied to a capacity and a set of roles. They organize and secure data but don't create separate lakes.", "A capacity is a pool of compute (CUs) that workspaces are assigned to. It decides where data is stored physically and how much compute you have, but every capacity shares the one tenant lake.", "Domains are a governance grouping of workspaces by business area (Sales, Finance). They label and organize; they hold no storage of their own."],m:"OneLake is provisioned automatically with the tenant, the way OneDrive comes with a Microsoft 365 account. Every item (lakehouse, warehouse, mirrored database, KQL database) stores its data in it, under a path of workspace, item, then Tables or Files. Because there is only one lake, teams share data by pointing at it with shortcuts instead of exporting and importing copies, and governance tools like Purview see one estate.",a:"A company has one shared network drive. Departments get their own folders with their own permissions, but it is still one drive, so nobody has to email files between departments.",dd:"dd-onelake"},
@@ -584,96 +408,26 @@ f:[['Fabric vs Databricks?','Databricks offers deeper Spark and ML platform cont
 ];
 
 const G={"ADLS Gen2": ["Azure Data Lake Storage Gen2", "Azure's big-data file storage with real folders and fine-grained permissions. OneLake is built on it, so ADLS tools and paths work against OneLake.", "A giant cloud hard drive with folders, like OneDrive sized for a whole company's data."], "ADLS": ["Azure Data Lake Storage", "Azure's file storage for analytics data. Gen2 is the current version, and OneLake is built on it.", "A giant cloud hard drive with folders, like OneDrive sized for a whole company's data."], "ABFS": ["Azure Blob File System", "The driver and path format (abfss://) that Spark and other tools use to talk to ADLS Gen2 and OneLake.", "Like the 'https://' at the start of a web address, but for data lake paths."], "CSV": ["Comma-separated values", "A plain-text table, one row per line with commas between columns. Easy to produce, but no data types, compression or history.", "A spreadsheet saved as plain text."], "ORC": ["Optimized Row Columnar", "A columnar file format from the Hadoop and Hive world. Spark can read it, but Fabric standardizes on Parquet.", "A cousin of Parquet that grew up in a different neighbourhood."], "Avro": ["Avro (Apache Avro)", "A row-based file format used for streaming and message payloads. Good for writing records one at a time, not for analytics scans.", "A stack of index cards, one per record, rather than a spreadsheet."], "Parquet": ["Parquet (Apache Parquet)", "A columnar file format: each column is stored and compressed on its own, so queries read only the columns they need.", "A spreadsheet stored column by column, so pulling one column out is quick."], "Delta": ["Delta Lake table format", "Parquet files plus a transaction log that adds reliable updates, deletes, MERGE, schema checks and time travel. Fabric's standard table format.", "Parquet with 'track changes' turned on."], "SQL": ["Structured Query Language", "The standard language for querying and changing relational tables. In Fabric it runs in the Warehouse and the SQL analytics endpoint.", "A form everyone agrees on for asking a database questions."], "T-SQL": ["Transact-SQL", "Microsoft's dialect of SQL, used by SQL Server and the Fabric Warehouse. Adds procedures, variables and control flow.", "SQL with a Microsoft accent."], "KQL": ["Kusto Query Language", "The query language for Eventhouse and Real-Time Intelligence, built for searching logs, events and telemetry quickly.", "SQL's cousin designed for sifting through event logs."], "DAX": ["Data Analysis Expressions", "Power BI's formula language for measures, calculated columns and RLS filters.", "Excel formulas, grown up and aimed at whole tables instead of cells."], "ETL": ["Extract, Transform, Load", "Pulling data out of sources, reshaping it, and loading it into a target such as a lakehouse or warehouse.", "Collecting receipts, tidying them up, and filing them in the ledger."], "CDC": ["Change Data Capture", "A database feature that records every insert, update and delete so downstream systems can read just the changes, including deletes.", "A logbook of every edit, with who deleted what."], "CDF": ["Change Data Feed", "Delta's version of CDC: once enabled on a table, you can read the rows that changed between two versions.", "Track changes for a Delta table."], "MERGE": ["MERGE statement (upsert)", "One SQL statement that compares a source to a target by key and inserts, updates or deletes target rows accordingly.", "Reconciling a new address list against the old one in a single pass."], "VACUUM": ["VACUUM command", "Delta maintenance that deletes old data files no longer referenced by the table's log, after a retention period (7 days by default). It frees storage; it never changes current rows.", "Emptying the recycle bin."], "OPTIMIZE": ["OPTIMIZE command", "Delta maintenance that compacts many small files into fewer large ones, which speeds up Spark and Direct Lake reads.", "Merging hundreds of loose sheets into a few thick folders."], "V-Order": ["Vertipaq Order", "A Microsoft write-time optimization that sorts and encodes Parquet so the Power BI engine can load it much faster.", "Pre-sorting a filing cabinet so the reader finds things fast."], "DDL": ["Data Definition Language", "SQL statements that change structure rather than data: CREATE, ALTER, DROP.", "Changing the shape of the form, not what's written on it."], "ACID": ["Atomicity, Consistency, Isolation, Durability", "The guarantees of a reliable transaction: all-or-nothing, valid, not interfered with, and saved for good. Delta brings these to lake files.", "A bank transfer: the money leaves one account and arrives in the other, or neither happens."], "RLS": ["Row-level security", "Rules that filter which rows a user is allowed to see. It can live in the SQL endpoint or in a Power BI semantic model, and each applies on its own path only.", "Each regional manager sees only their region's rows of the same report."], "CLS": ["Column-level security", "Hiding specific columns (salary, email) from certain users in the SQL endpoint or Warehouse.", "Blacking out one column on a printed table before handing it over."], "OLS": ["Object-level security", "Hiding whole tables or columns in a semantic model so some users don't even know they exist.", "Removing a whole tab from a workbook before sharing it."], "SSO": ["Single sign-on", "Passing the user's own identity through to the data source so it checks their personal access.", "Showing your own ID at every counter instead of using the company's shared key."], "MFA": ["Multi-factor authentication", "Signing in with a password plus a second proof, like a phone prompt.", "A key and a PIN to open the same door."], "DirectQuery": ["DirectQuery storage mode", "A Power BI mode that sends every query to the source database instead of keeping data in memory. Always fresh, but slower and costs compute per query.", "Phoning the warehouse for every question instead of keeping a copy on your desk."], "Direct Lake": ["Direct Lake storage mode", "A Power BI mode that loads Delta Parquet columns from OneLake straight into memory on demand: no import refresh and no SQL round trip, as long as it doesn't fall back.", "Reading the shared file straight from the network drive instead of copying it or asking someone to read it to you."], "Power BI": ["Power BI", "Microsoft's reporting and dashboard tool, now part of Fabric. Reports run on semantic models in Import, DirectQuery or Direct Lake mode.", "The dashboard in the car: it shows the numbers, it doesn't store the fuel."], "BI": ["Business intelligence", "Reports, dashboards and analysis that help people make decisions from data.", "The dashboard in the car."], "CU": ["Capacity unit", "The unit of compute Fabric sells. An F64 has 64 CUs. Every query, refresh and job consumes CU seconds.", "Horsepower for your capacity."], "SKU": ["Stock keeping unit", "The size tier of a Fabric capacity: F2, F4, F8, up to F2048. The number is the CUs.", "The model number of the capacity you bought, like a T-shirt size."], "F SKU": ["Fabric capacity size", "Fabric capacities come in sizes F2, F4, F8 and so on up to F2048; the number is the capacity units (CUs). F64 is the line above which users with free licenses can view Power BI content.", "Engine sizes on one car range: same car, more horsepower as you go up."], "TB": ["Terabyte", "About a thousand gigabytes. Roughly 250,000 photos or 500 hours of HD video.", "A filing room rather than a filing cabinet."], "GB": ["Gigabyte", "About a thousand megabytes. A few hundred photos.", "One drawer of a filing cabinet."], "vCore": ["Virtual core", "One unit of CPU power on a cloud machine. Spark gets 2 vCores per CU.", "One lane on a motorway: more lanes, more traffic at once."], "HTTP": ["Hypertext Transfer Protocol", "The protocol web requests use. Error 430 from Spark means 'too many requests, no cores left'.", "The postal rules that every web request follows."], "API": ["Application programming interface", "A way for programs to talk to a service directly instead of through a screen.", "A drive-through window for software."], "SDK": ["Software development kit", "A code library that makes calling a service's API easy from a language like Python.", "A ready-made toolbox for the drive-through window."], "S3": ["Amazon Simple Storage Service", "AWS's object storage. Fabric can shortcut to data in S3 without copying it.", "Amazon's version of a cloud file bucket."], "GCS": ["Google Cloud Storage", "Google Cloud's object storage. Fabric can shortcut to it.", "Google's version of a cloud file bucket."], "AWS": ["Amazon Web Services", "Amazon's cloud platform.", "Amazon's data centres for rent."], "GCP": ["Google Cloud Platform", "Google's cloud platform.", "Google's data centres for rent."], "SaaS": ["Software as a service", "Software you use through the browser with no servers to run. Fabric is SaaS, unlike assembling Azure services yourself.", "Renting a furnished flat instead of building a house."], "NoSQL": ["NoSQL database", "A database that stores documents or key-value pairs instead of relational tables. Cosmos DB is one.", "A filing system of folders with loose notes instead of a strict spreadsheet."], "SMB": ["Server Message Block", "The Windows file-sharing protocol behind mapped network drives.", "The language your PC speaks to a shared drive."], "NFS": ["Network File System", "The Unix and Linux file-sharing protocol.", "The Linux version of a shared drive."], "ACL": ["Access control list", "A list on a file or folder saying who can read or write it.", "The sign-in sheet on a storeroom door."], "POSIX": ["Portable Operating System Interface", "A Unix standard; 'POSIX-style' permissions means read, write and execute flags on folders and files.", "The classic lock-and-key rules for files."], "SAS": ["Shared access signature", "A signed, time-limited token that grants access to Azure storage without sharing the account key.", "A visitor badge that expires at 5 pm."], "BCDR": ["Business continuity and disaster recovery", "Keeping the business running and recovering data if a region or service fails. A Fabric capacity setting can replicate OneLake data to another region.", "Keeping a copy of the office files in a second building."], "DR": ["Disaster recovery", "Getting data and systems back after a major failure.", "The spare key hidden at a neighbour's house."], "VNet": ["Virtual network", "A private network inside Azure. Resources in it talk to each other without crossing the public internet.", "The building's internal phone system."], "TLS": ["Transport Layer Security", "Encryption for data in transit, the lock icon in the browser.", "A sealed envelope instead of a postcard."], "DLP": ["Data loss prevention", "Policies that detect sensitive data (card numbers, IDs) and block or warn when it is shared.", "A security guard checking bags for confidential folders on the way out."], "PII": ["Personally identifiable information", "Data that identifies a person: names, emails, addresses, ID numbers.", "Anything you'd shred rather than put in the recycling."], "IP": ["Internet Protocol address", "The numeric address of a machine on a network.", "A street address for computers."], "VM": ["Virtual machine", "A computer running as software inside a cloud server.", "A rented desk in a shared office, rather than your own building."], "CI/CD": ["Continuous integration / continuous delivery", "Automatically testing and deploying changes through dev, test and prod whenever code is committed.", "An assembly line for code changes."], "SLA": ["Service level agreement", "A promised level of service, such as data freshness within one hour.", "A delivery guarantee: 'by 10 am or your money back'."], "SSIS": ["SQL Server Integration Services", "Microsoft's older on-premises ETL tool. Migrations often replace its packages with mirroring, pipelines and notebooks.", "The old conveyor belt in the warehouse."], "SSMS": ["SQL Server Management Studio", "Microsoft's desktop tool for writing and running SQL against SQL Server and Fabric SQL endpoints.", "The mechanic's diagnostic laptop for a database."], "PPU": ["Premium Per User", "A Power BI license that gives one user premium features. Below F64, every report viewer needs Pro or PPU.", "A gym membership that covers only the person who holds it."], "POC": ["Proof of concept", "A small, time-boxed build to prove something works and measure it before committing.", "A test drive before buying the car."], "TCO": ["Total cost of ownership", "Everything a solution costs over its life: licenses, compute, storage, people and migration.", "The price of a car including fuel, insurance and servicing, not just the sticker."], "GA": ["General availability", "A feature that is fully released and supported, as opposed to preview.", "The product is on the shelves, not just in the showroom."], "ML": ["Machine learning", "Software that learns patterns from data to make predictions.", "A new hire who learns the job by watching thousands of examples."], "GPU": ["Graphics processing unit", "A chip built for massively parallel maths, used for ML training.", "A thousand small calculators working at once."], "Entra": ["Microsoft Entra ID", "Microsoft's identity service (formerly Azure Active Directory). Every Fabric user and group lives there.", "The company's master staff directory and badge system."], "Purview": ["Microsoft Purview", "Microsoft's governance suite: sensitivity labels, data loss prevention, lineage and the data catalog.", "The records-management office that labels and tracks every document."], "OneCopy": ["OneCopy", "Fabric's principle that every engine reads the same stored files, so data is never duplicated per tool.", "One shared Google Doc instead of a dozen emailed copies."]};
-const $=i=>document.getElementById(i);
-let st={view:'play',pt:'all',lvl:0,ov:0,score:0,streak:0,qi:null,ans:null,ct:'all',deck:[],cpos:0,show:false,sc:'migrate',rev:false,checks:{}};
-let best=0;try{best=+localStorage.getItem('fx-best')||0}catch(e){}
-const SKU=['F2','F4','F8','F16','F32','F64','F128','F256','F512','F1024','F2048'];
-const STG=[['Healthy','Under 100%: no carryforward'],['Overage protection','Up to 10 min borrowed: no user impact'],['Interactive delay','10–60 min borrowed: interactive delayed'],['Interactive rejection','60 min–24 h borrowed: interactive fails'],['Background rejection','Over 24 h borrowed: everything rejected']];
-const chips=(el,cur,fn)=>{el.innerHTML=['all',...Object.keys(T)].map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}">${k==='all'?'All topics':T[k]}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b)fn(b.dataset.k)}};
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const pool=t=>Q.map((q,i)=>i).filter(i=>t==='all'||Q[i].t===t);
-let asked=[];
-function nextQ(){const p=pool(st.pt);let left=p.filter(i=>!asked.includes(i));if(!left.length){asked=[];left=p}const i=left[Math.floor(Math.random()*left.length)];asked.push(i);st.qi=i;st.order=shuffle([0,1,2,3]);st.ans=null;st.ack=false;st.more=false;save();drawPlay()}
-const runOver=()=>st.ov>=4||st.lvl>=10;
-function go(){if(st.ans==null)return;if(runOver()){st.ack=true;save();drawPlay()}else nextQ()}
-function drawPlay(){
-chips($('playChips'),st.pt,k=>{st.pt=k;asked=[];nextQ()});
-$('sku').textContent=SKU[st.lvl];$('best').textContent=SKU[best];$('score').textContent=st.score;$('streak').textContent=st.streak;
-$('ladder').innerHTML=SKU.map((s,i)=>`<i class="${i<=st.lvl?'f':''}"></i>`).join('');
-$('ladderTxt').textContent=st.lvl>=10?'Top of the ladder':`${10-st.lvl} more right answers to reach F2048`;
-$('meter').innerHTML=STG.map((s,i)=>`<div class="${i===st.ov?'now'+(i===4?' dead':''):''}"><b>${i}</b><span><b style="width:auto">${s[0]}</b> · ${s[1]}</span></div>`).join('');
-const P=$('qpanel');
-if(runOver()&&(st.ack||st.ans==null)){
-if(st.ov>=4){P.innerHTML=`<div class="banner" style="color:var(--bad)">Background rejection</div><p>Your capacity borrowed more than 24 hours of future CUs. You reached <b>${SKU[st.lvl]}</b> with ${st.score} correct. In real life: pause/resume (billed) or wait for burndown.</p><div class="row"><button type="button" class="primary" id="restart">Resume capacity</button></div>`}
-else{P.innerHTML=`<div class="banner" style="color:var(--ok)">F2048 reached</div><p>Top SKU with ${st.score} correct and an overage stage of ${st.ov}. Try a single topic next, or go for a run with no wrong answers.</p><div class="row"><button type="button" class="primary" id="restart">Start a new climb</button></div>`}
-$('restart').onclick=reset;$('restart').focus();return}
-if(st.qi==null){nextQ();return}
-const q=Q[st.qi],done=st.ans!=null,right=st.ans===0,last=done&&runOver();
-const verdict=right?(last?'Correct. That takes you to F2048.':'Correct. Scaled up.'):(last?'Not quite. That overage tipped the capacity into background rejection.':'Not quite. Overage added.');
-P.innerHTML=`<div class="qtopic">${T[q.t]}</div><div class="q">${ac(q.q)}</div><div class="opts">${st.order.map(o=>`<button type="button" data-o="${o}" ${done?'aria-disabled="true"':''} class="${done?(o===0?'right':(o===st.ans?'wrong':'')):''}">${ac(q.o[o])}</button>`).join('')}</div>${done?`<div class="expl"><div class="verdict" style="color:${right?'var(--ok)':'var(--bad)'}">${verdict}</div><p class="fb"><b class="ok">Correct: ${ac(q.o[0])}.</b> ${ac(q.e)}</p>${right?'':`<p class="fb"><b class="bad">You picked: ${ac(q.o[st.ans])}.</b> ${ac(q.w[st.ans-1])}</p>`}<p class="ana"><b>Think of it like:</b> ${ac(q.a)}</p><button type="button" class="ibtn" id="moreBtn" aria-expanded="${!!st.more}" aria-controls="moreBox"><b aria-hidden="true">i</b>${st.more?'Hide the background':'More about this topic'}</button>${st.more?`<div class="more" id="moreBox"><p>${ac(q.m)}</p><p><a href="#${q.dd}">Read the full deep dive →</a></p></div>`:''}</div><div class="row"><button type="button" class="primary" id="nextq">${last?'Continue':'Next question'}</button><span class="small">Enter also works</span></div>`:''}`;
-P.querySelectorAll('[data-o]').forEach(b=>b.onclick=e=>{if(e.target.closest('.ac'))return;answer(+b.dataset.o)});
-if(done){$('nextq').onclick=go;$('moreBtn').onclick=()=>{st.more=!st.more;save();drawPlay();$('moreBtn').focus()};if(!st.more)$('nextq').focus()}
-}
-function answer(o){if(st.ans!=null)return;st.ans=o;if(o===0){st.score++;st.streak++;st.lvl=Math.min(10,st.lvl+1);st.ov=Math.max(0,st.ov-1);if(st.lvl>best){best=st.lvl;try{localStorage.setItem('fx-best',best)}catch(e){}}}else{st.streak=0;st.ov=Math.min(4,st.ov+1)}save();drawPlay()}
-function reset(){st.lvl=0;st.ov=0;st.score=0;st.streak=0;st.qi=null;st.ack=false;st.more=false;asked=[];nextQ()}
-
-const known=(()=>{try{return JSON.parse(localStorage.getItem('fx-known')||'[]')}catch(e){return[]}})();
-function newDeck(){st.deck=shuffle(C.map((c,i)=>i).filter(i=>st.ct==='all'||C[i][0]===st.ct));st.cpos=0;st.show=false;st.done=0;save();drawCards()}
-function drawCards(){
-chips($('cardChips'),st.ct,k=>{st.ct=k;newDeck()});
-if(!st.deck.length){newDeck();return}
-const tot=st.deck.length,B=$('cardBox');
-$('cardCount').textContent=`${Math.min(st.done||0,tot)} of ${tot} cleared`;$('cardBar').style.width=Math.min(100,100*(st.done||0)/tot)+'%';
-if(st.cpos>=st.deck.length){B.innerHTML=`<div class="card"><div class="front">Deck cleared</div><div>Every card in this set is marked "Got it".</div><div class="row"><button type="button" class="primary" id="again">Shuffle and start again</button></div></div>`;$('again').onclick=newDeck;return}
-const c=C[st.deck[st.cpos]];
-B.innerHTML=`<div class="card"><div class="qtopic">${T[c[0]]}</div><div class="front">${ac(c[1])}</div>${st.show?`<div class="back">${ac(c[2])}</div>`:''}<div class="row">${st.show?`<button type="button" class="primary" id="got">Got it</button><button type="button" id="rep">Again</button>`:`<button type="button" class="primary" id="flip">Show answer</button>`}</div></div>`;
-if(st.show){$('got').onclick=()=>{st.cpos++;st.done=(st.done||0)+1;st.show=false;save();drawCards()};$('rep').onclick=()=>{const id=st.deck.splice(st.cpos,1)[0];st.deck.splice(Math.min(st.deck.length,st.cpos+3),0,id);st.show=false;save();drawCards()};$('got').focus()}
-else{$('flip').onclick=()=>{st.show=true;save();drawCards()};}
-}
-
-let tmr=null,left=180;
-function drawSc(){
-$('scTabs').innerHTML=S.map(s=>`<button type="button" data-s="${s.id}" aria-pressed="${s.id===st.sc}">${s.n}</button>`).join('');
-$('scTabs').onclick=e=>{const b=e.target.closest('button');if(b){st.sc=b.dataset.s;st.rev=false;stopT();left=180;save();drawSc()}};
-const s=S.find(x=>x.id===st.sc),ch=st.checks[s.id]||[];
-const got=ch.filter(Boolean).length;
-$('scBox').innerHTML=`<div class="panel"><div class="qtopic">Interviewer asks</div><p class="prompt">"${ac(s.p)}"</p>
-<div class="row"><span class="timer" id="tm">${fmt(left)}</span><button type="button" class="primary" id="tgo">${tmr?'Pause':'Start 3-minute answer'}</button><button type="button" id="trs">Reset timer</button></div>
-<p class="small" style="margin:8px 0 0">Answer out loud using the eight steps above. Then tick what you actually covered.</p></div>
-<h3 class="sg" style="font-size:20px;margin:20px 0 4px">What a strong answer covers <span class="small" id="scScore">(${got} of ${s.k.length})</span></h3>
-<div class="check">${s.k.map((k,i)=>`<label><input type="checkbox" data-c="${i}" ${ch[i]?'checked':''}><span>${ac(k)}</span></label>`).join('')}</div>
-<div class="row"><button type="button" class="primary" id="rev" aria-expanded="${st.rev}">${st.rev?'Hide model answer':'Show model answer'}</button></div>
-${st.rev?`<div class="model">${ac(s.m)}<h4>Follow-ups they'll likely ask</h4><dl class="fu">${s.f.map(f=>`<dt>${ac(f[0])}</dt><dd>${ac(f[1])}</dd>`).join('')}</dl></div>`:''}`;
-$('scBox').querySelectorAll('[data-c]').forEach(c=>c.onchange=()=>{const a=st.checks[s.id]||(st.checks[s.id]=[]);a[+c.dataset.c]=c.checked;save();$('scScore').textContent=`(${a.filter(Boolean).length} of ${s.k.length})`});
-$('rev').onclick=()=>{st.rev=!st.rev;save();drawSc()};
-$('tgo').onclick=()=>{if(tmr){stopT()}else{tmr=setInterval(()=>{left=Math.max(0,left-1);const t=$('tm');if(t)t.textContent=fmt(left);if(!left)stopT()},1000)}$('tgo').textContent=tmr?'Pause':'Start 3-minute answer'};
-$('trs').onclick=()=>{stopT();left=180;$('tm').textContent=fmt(left);$('tgo').textContent='Start 3-minute answer'};
-}
-const fmt=x=>`${Math.floor(x/60)}:${String(x%60).padStart(2,'0')}`;
-function stopT(){clearInterval(tmr);tmr=null}
-
-document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=$(b.dataset.copy).textContent;try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>{b.textContent='Select and copy'})}catch(err){b.textContent='Select and copy'}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&st.view==='play'&&st.ans!=null&&!$('acPop').open&&!(e.target.closest&&e.target.closest('button,.ac'))){go()}});
-
-
-// Glossary: wrap known acronyms and jargon in tappable spans, skipping tags, code, links and buttons.
-const GK=Object.keys(G).filter(k=>k!=='F SKU').sort((a,b)=>b.length-a.length);
-const GRE=new RegExp('(^|[^\\w-])('+GK.map(k=>k.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')).join('|')+'|F(?:2|4|8|16|32|64|128|256|512|1024|2048))(s?)(?![\\w-])','g');
-function gkey(k){if(G[k])return k;if(/^F\d+$/.test(k))return 'F SKU';return null}
-function ac(h){if(!h)return h;let skip=0;return String(h).split(/(<[^>]+>)/).map(p=>{if(p[0]==='<'){const t=/^<(\/?)(code|pre|a|button)\b/i.exec(p);if(t)skip+=t[1]?-1:1;return p}if(skip>0)return p;return p.replace(GRE,(m,pre,k,s)=>{const key=gkey(k);return key?`${pre}<span class="ac" role="button" tabindex="0" data-ac="${key}">${k}${s}</span>`:m})}).join('')}
-function showTerm(k){const g=G[k];if(!g)return;const d=$('acPop');d.innerHTML=`<div class="qtopic">Glossary</div><div class="term">${k}</div><div class="exp">${g[0]}</div><p>${ac(g[1])}</p><p class="ana"><b>Think of it like:</b> ${ac(g[2])}</p><div class="row"><button type="button" class="primary" id="acClose">Back to where I was</button></div>`;$('acClose').onclick=()=>d.close();if(!d.open)d.showModal()}
-document.addEventListener('click',e=>{const a=e.target.closest('.ac');if(a){e.preventDefault();showTerm(a.dataset.ac);return}const d=$('acPop');if(d.open&&e.target===d)d.close()});
-document.addEventListener('keydown',e=>{const a=e.target.closest&&e.target.closest('.ac');if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();showTerm(a.dataset.ac)}},true);
-function initGloss(){
-document.querySelectorAll('#v-learn .dd').forEach(a=>{if(a.id!=='dd-gloss')a.innerHTML=ac(a.innerHTML)});
-const tb=document.querySelector('#dd-gloss tbody');if(tb)tb.innerHTML=Object.keys(G).sort((a,b)=>a.localeCompare(b)).map(k=>`<tr><td class="name"><b>${k}</b></td><td>${G[k][0]}</td><td>${ac(G[k][1])}<div class="ana"><b>Think of it like:</b> ${ac(G[k][2])}</div></td></tr>`).join('');
-}
-const views=['play','cards','learn','scenarios'];
-function route(){let h=location.hash.slice(1);let v=views.includes(h)?h:(h.startsWith('dd-')?'learn':null);if(!v)v=st.view||'play';st.view=v;views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));if(v==='play')drawPlay();if(v==='cards')drawCards();if(v==='scenarios')drawSc();if(h.startsWith('dd-')){const el=$(h);if(el)el.scrollIntoView()}save()}
-function save(){}
-function start(d){if(d&&d.st)Object.assign(st,d.st);window.claude?.hot?.snapshot?.(()=>({st}));initGloss();addEventListener('hashchange',route);route()}
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-}
+return {
+id:'fabric-architect',
+title:'Fabric architect prep',
+tagline:'Play, drill and study for a Microsoft Fabric architecture interview. Fabric changes often: confirm limits and preview status on Microsoft Learn before you quote them.',
+game:{
+ name:'Capacity Climb',
+ intro:"Each right answer scales your capacity one SKU, from F2 to F2048. Each wrong answer adds overage and pushes you through Fabric's real throttling stages. A right answer burns one stage back down. Reach stage 4 and the run ends in background rejection.",
+ ladder:['F2','F4','F8','F16','F32','F64','F128','F256','F512','F1024','F2048'],
+ ladderLabel:'Current capacity', bestLabel:'Best SKU',
+ climbText:'{n} more right answers to reach F2048', topText:'Top of the ladder',
+ stages:[['Healthy','Under 100%: no carryforward'],['Overage protection','Up to 10 min borrowed: no user impact'],['Interactive delay','10–60 min borrowed: interactive delayed'],['Interactive rejection','60 min–24 h borrowed: interactive fails'],['Background rejection','Over 24 h borrowed: everything rejected']],
+ rightMsg:'Correct. Scaled up.', wrongMsg:'Not quite. Overage added.',
+ lastRightMsg:'Correct. That takes you to F2048.', lastWrongMsg:'Not quite. That overage tipped the capacity into background rejection.',
+ lose:{title:'Background rejection', text:'Your capacity borrowed more than 24 hours of future CUs. You reached <b>{lvl}</b> with {score} correct. In real life: pause/resume (billed) or wait for burndown.', button:'Resume capacity'},
+ win:{title:'F2048 reached', text:'Top SKU with {score} correct and an overage stage of {ov}. Try a single topic next, or go for a run with no wrong answers.', button:'Start a new climb'}
+},
+termPatterns:[['F(?:2|4|8|16|32|64|128|256|512|1024|2048)','F SKU']],
+topics:T, Q, C, S, G
+}})();
 </script>
+<script src="engine.js"></script>
 </body>
 </html>
