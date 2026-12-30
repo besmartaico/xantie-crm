@@ -68,7 +68,7 @@ export default function SignPdfViewer({ fileUrl, fields, values, onClickField, s
                   <Fragment key={f.id}>
                     <div onClick={()=>clickable && onClickField && onClickField(f)}
                       title={isReadOnly ? (f.assignee === 'admin' ? 'Filled by admin' : 'Not your field') : (f.label || c.label)}
-                      style={{position:'absolute',left:f.x*s,top:f.y*s,width:f.width*s,height:f.height*s,border:'2px solid '+(isReadOnly && f.assignee==='admin' ? '#f9731680' : c.border),background: (val && f.type!=='checkbox') ? 'rgba(255,255,255,0.95)' : (isReadOnly ? 'rgba(0,0,0,0.04)' : c.bg),cursor:clickable?'pointer':'default',opacity: isReadOnly && !val ? 0.45 : 1, display:'flex',alignItems:'center',justifyContent:'center',color: val ? '#0a0a0a' : c.border,fontSize:'12px',fontWeight:600,borderRadius:'2px',overflow:'hidden'}}>
+                      style={{position:'absolute',left:f.x*s,top:f.y*s,width:f.width*s,height:f.height*s,border:'2px solid '+(isReadOnly && f.assignee==='admin' ? '#f9731680' : c.border),background: (val && f.type!=='checkbox') ? 'rgba(255,255,255,0.95)' : (isReadOnly ? 'rgba(0,0,0,0.04)' : c.bg),cursor:clickable?'pointer':'default',opacity: isReadOnly && !val ? 0.45 : 1, display:'flex',alignItems:'center',justifyContent:'center',color: val ? '#0a0a0a' : c.border,fontSize:'12px',fontWeight:600,borderRadius:'2px',overflow: f.type==='checkbox' ? 'visible' : 'hidden'}}>
                       {val ? <PreviewValue type={f.type} value={val}/> : (f.type==='checkbox' ? '' : (f.label || c.label))}
                     </div>
                   </Fragment>
@@ -87,9 +87,10 @@ function PreviewValue({ type, value }) {
     return <img src={value} alt="" style={{maxWidth:'100%',maxHeight:'100%',objectFit:'contain'}}/>
   }
   if (type === 'checkbox') {
+    // Never smaller than 26px on screen: on a phone the box itself can scale down to a few pixels.
     return (
-      <svg viewBox="0 0 24 24" width="100%" height="100%" style={{padding:'2px'}} preserveAspectRatio="xMidYMid meet">
-        <path d="M4 12.5 L10 18.5 L20 5.5" fill="none" stroke="#0a0a0a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+      <svg viewBox="0 0 24 24" style={{width:'max(100%, 26px)',height:'max(100%, 26px)',flex:'none',overflow:'visible'}} preserveAspectRatio="xMidYMid meet">
+        <path d="M3 12.5 L9.5 19 L21 5" fill="none" stroke="#0a0a0a" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round"/>
       </svg>
     )
   }
