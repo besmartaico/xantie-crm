@@ -185,7 +185,7 @@ export default function PublicFillPage({ params }) {
     const sigCount = mine.filter(f => f.type === 'signature' || f.type === 'initials').length
     return (
       <Shell>
-        <p style={{color:'#6b7280',fontSize:'11px',fontWeight:700,textTransform:'uppercase',letterSpacing:'0.08em',margin:'0 0 6px'}}>Xantie · Document to complete</p>
+        <p style={{color:'#6b7280',fontSize:'11px',fontWeight:700,textTransform:'uppercase',letterSpacing:'0.08em',margin:'0 0 6px'}}>Document to complete</p>
         <h1 style={{fontSize:'22px',fontWeight:700,margin:'0 0 8px'}}>{link.documentName || 'Document'}</h1>
         <p style={{color:'#9ca3af',fontSize:'13px',margin:'0 0 20px',lineHeight:1.5}}>
           Enter your details, then fill in {mine.length} field{mine.length===1?'':'s'}{sigCount ? ' and sign' : ''} on the document. When you submit, your completed copy goes to the sender{link.requireEmail ? ' and to your email' : ''}.
