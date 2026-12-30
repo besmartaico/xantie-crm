@@ -2,6 +2,7 @@
 'use client'
 import { useEffect, useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { rememberLogin } from '@/lib/persistLogin'
 
 function XLogo({ size = 44 }) {
   return (
@@ -34,6 +35,7 @@ function VerifyInner() {
         // Auto sign in
         sessionStorage.setItem('xantie_auth', data.role)
         sessionStorage.setItem('xantie_user', JSON.stringify({ name: data.name, email: data.email, role: data.role }))
+        rememberLogin()
         setStatus('success')
       } else {
         setStatus('error'); setError(data.error || 'Verification failed.')

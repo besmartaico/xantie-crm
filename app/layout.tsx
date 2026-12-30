@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import { RESTORE_LOGIN_SCRIPT } from '@/lib/persistLogin'
 
 export const metadata: Metadata = {
   title: 'Xantie CRM',
@@ -21,6 +22,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <head>
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        {/* Android app: restore the remembered sign-in before any page reads sessionStorage */}
+        <script dangerouslySetInnerHTML={{ __html: RESTORE_LOGIN_SCRIPT }} />
       </head>
       <body>{children}</body>
     </html>

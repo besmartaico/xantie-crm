@@ -2,6 +2,7 @@
 'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { rememberLogin } from '@/lib/persistLogin'
 
 const inp = { width:'100%', background:'#1a1a1a', border:'1px solid #2a2a2a', borderRadius:'8px', padding:'12px 14px', color:'#fff', fontSize:'16px', outline:'none', boxSizing:'border-box' }
 const lbl = { display:'block', color:'#6b7280', fontSize:'11px', fontWeight:600, marginBottom:'6px', textTransform:'uppercase', letterSpacing:'0.07em' }
@@ -76,6 +77,7 @@ export default function Login() {
       if (data.success) {
         sessionStorage.setItem('xantie_auth', data.role)
         sessionStorage.setItem('xantie_user', JSON.stringify({ name: data.name, email: data.email, role: data.role }))
+        rememberLogin()
         router.push('/admin')
       } else setError(data.error || 'Invalid email or password.')
     } catch { setError('Network error.') }
@@ -125,6 +127,7 @@ export default function Login() {
         // Imported user — auto sign in
         sessionStorage.setItem('xantie_auth', data.role)
         sessionStorage.setItem('xantie_user', JSON.stringify({ name: data.name, email: data.email, role: data.role }))
+        rememberLogin()
         router.push('/admin')
       } else if (data.pendingVerification) {
         setRegDoneMsg('We\'ve sent a verification link to ' + email + '. Click the link in the email to activate your account.')

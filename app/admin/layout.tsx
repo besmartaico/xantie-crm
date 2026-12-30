@@ -2,6 +2,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
+import { forgetLogin } from '@/lib/persistLogin'
 
 function XLogo({ size = 28 }) {
   return (
@@ -47,6 +48,7 @@ export default function AdminLayout({ children }) {
     sessionStorage.removeItem('xantie_user')
     sessionStorage.removeItem('xantie_admin_backup')
     sessionStorage.removeItem('xantie_admin_auth_backup')
+    forgetLogin()
     router.push('/login')
   }
 
