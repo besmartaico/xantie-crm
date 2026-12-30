@@ -1,13 +1,18 @@
 // @ts-nocheck
-// Learning section course registry.
-// Each course is a static HTML page under public/learning built on the shared
-// engine (engine.css + engine.js) and embedded on /admin/learning/[slug].
-// Add a course by writing its HTML (see scripts/validate-course.mjs) and
-// appending an entry here. Visible to every signed-in role.
+// Learning section registry.
+// Two kinds of page live under public/learning, both static HTML embedded on /admin/learning/[slug]:
+//   courses: interview prep built on engine.js (quiz game, flashcards, deep dives, scenario drills, glossary)
+//   tracks:  certification prep built on track.js (study path, spaced review, mock exam, guide), with progress
+//            saved per user through /api/learning/progress so a track resumes on any device.
+// Add one by writing its HTML (see scripts/validate-course.mjs or scripts/validate-track.mjs) and appending an
+// entry here. Visible to every signed-in role.
+
+export const PLATFORMS = ['Microsoft Fabric', 'Databricks', 'Snowflake', 'AWS']
 
 export const COURSES = [
   {
     slug: 'fabric-architect-prep',
+    kind: 'course',
     title: 'Microsoft Fabric architect prep',
     topic: 'Microsoft Fabric',
     summary:
@@ -19,6 +24,7 @@ export const COURSES = [
   },
   {
     slug: 'fabric-data-engineer',
+    kind: 'course',
     title: 'Microsoft Fabric data engineer prep',
     topic: 'Microsoft Fabric',
     summary:
@@ -30,6 +36,7 @@ export const COURSES = [
   },
   {
     slug: 'databricks',
+    kind: 'course',
     title: 'Databricks prep',
     topic: 'Databricks',
     summary:
@@ -41,6 +48,7 @@ export const COURSES = [
   },
   {
     slug: 'snowflake-dbt',
+    kind: 'course',
     title: 'Snowflake + dbt prep',
     topic: 'Snowflake',
     summary:
@@ -52,6 +60,7 @@ export const COURSES = [
   },
   {
     slug: 'aws-data',
+    kind: 'course',
     title: 'AWS data engineering prep',
     topic: 'AWS',
     summary:
@@ -63,6 +72,104 @@ export const COURSES = [
   },
 ]
 
+const TRACK_SECTIONS = ['Study path', 'Spaced review', 'Mock exam', 'Exam guide', 'Glossary']
+const TRACK_NOTE = 'Exam outlines, prices and policies change. Confirm them on the official exam page before you book.'
+
+export const TRACKS = [
+  {
+    slug: 'dp-700',
+    kind: 'track',
+    title: 'DP-700: Fabric Data Engineer Associate',
+    topic: 'Microsoft Fabric',
+    vendor: 'Microsoft',
+    level: 'Associate',
+    summary: 'Microsoft Certified: Fabric Data Engineer Associate. Implement and manage an analytics solution, ingest and transform data, monitor and optimize.',
+  },
+  {
+    slug: 'dp-600',
+    kind: 'track',
+    title: 'DP-600: Fabric Analytics Engineer Associate',
+    topic: 'Microsoft Fabric',
+    vendor: 'Microsoft',
+    level: 'Associate',
+    summary: 'Microsoft Certified: Fabric Analytics Engineer Associate. Semantic models, Direct Lake, DAX, security, deployment and exploring data.',
+  },
+  {
+    slug: 'databricks-de-associate',
+    kind: 'track',
+    title: 'Databricks Data Engineer Associate',
+    topic: 'Databricks',
+    vendor: 'Databricks',
+    level: 'Associate',
+    summary: 'The entry certification: lakehouse and Delta, Unity Catalog, Spark SQL and notebooks, Lakeflow pipelines and jobs, Databricks SQL and governance.',
+  },
+  {
+    slug: 'databricks-de-professional',
+    kind: 'track',
+    title: 'Databricks Data Engineer Professional',
+    topic: 'Databricks',
+    vendor: 'Databricks',
+    level: 'Professional',
+    summary: 'The advanced certification: Structured Streaming, Delta internals, CDC and modeling, performance, governance, monitoring, testing and deployment.',
+  },
+  {
+    slug: 'snowpro-core',
+    kind: 'track',
+    title: 'SnowPro Core (COF-C03)',
+    topic: 'Snowflake',
+    vendor: 'Snowflake',
+    level: 'Core',
+    summary: 'The foundation every SnowPro Advanced exam requires: architecture, access and security, performance, loading and unloading, transformations, protection and sharing.',
+  },
+  {
+    slug: 'snowpro-data-engineer',
+    kind: 'track',
+    title: 'SnowPro Advanced: Data Engineer (DEA-C02)',
+    topic: 'Snowflake',
+    vendor: 'Snowflake',
+    level: 'Advanced',
+    summary: 'Data movement, performance optimization, storage and protection, security and transformation at the advanced level. Requires SnowPro Core.',
+  },
+  {
+    slug: 'snowpro-architect',
+    kind: 'track',
+    title: 'SnowPro Advanced: Architect (ARA-C01)',
+    topic: 'Snowflake',
+    vendor: 'Snowflake',
+    level: 'Advanced',
+    summary: 'Accounts and security, Snowflake architecture, data engineering patterns and performance design at the architect level. Requires SnowPro Core.',
+  },
+  {
+    slug: 'dbt-analytics-engineer',
+    kind: 'track',
+    title: 'dbt Analytics Engineering Certification',
+    topic: 'Snowflake',
+    vendor: 'dbt Labs',
+    level: 'Certification',
+    summary: 'Models, materializations, tests, snapshots, documentation, macros, environments, CI and deployment with dbt, with Snowflake as the warehouse.',
+  },
+  {
+    slug: 'aws-data-engineer-associate',
+    kind: 'track',
+    title: 'AWS Certified Data Engineer - Associate (DEA-C01)',
+    topic: 'AWS',
+    vendor: 'AWS',
+    level: 'Associate',
+    summary: 'Ingestion and transformation, data store management, operations and support, security and governance across Glue, Athena, Redshift, Kinesis, Lambda, S3 and Lake Formation.',
+  },
+  {
+    slug: 'aws-solutions-architect-associate',
+    kind: 'track',
+    title: 'AWS Certified Solutions Architect - Associate (SAA-C03)',
+    topic: 'AWS',
+    vendor: 'AWS',
+    level: 'Associate',
+    summary: 'Secure, resilient, high-performing and cost-optimized architectures: IAM, VPC, compute, storage, databases, decoupling, DR and cost.',
+  },
+].map(t => ({ ...t, sections: TRACK_SECTIONS, src: '/learning/' + t.slug + '.html', addedOn: '2026-12-30', note: TRACK_NOTE }))
+
+export const ALL = [...COURSES, ...TRACKS]
+
 export function getCourse(slug) {
-  return COURSES.find(c => c.slug === slug) || null
+  return ALL.find(c => c.slug === slug) || null
 }

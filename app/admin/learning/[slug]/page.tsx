@@ -1,6 +1,7 @@
 // @ts-nocheck
 'use client'
 import { useRouter, useParams } from 'next/navigation'
+import { useRef } from 'react'
 import { getCourse } from '@/lib/learning'
 
 const linkBtn = {
@@ -22,6 +23,16 @@ export default function CoursePage() {
   const params = useParams()
   const slug = Array.isArray(params?.slug) ? params.slug[0] : params?.slug
   const course = getCourse(slug)
+  const frame = useRef(null)
+
+  // Tell the embedded page who is signed in so a certification track can save progress to the account.
+  function handleLoad() {
+    try {
+      const u = JSON.parse(sessionStorage.getItem('xantie_user') || '{}')
+      if (u.email && frame.current && frame.current.contentWindow)
+        frame.current.contentWindow.postMessage({ type: 'xantie-user', email: u.email }, window.location.origin)
+    } catch {}
+  }
 
   if (!course) {
     return (
@@ -48,6 +59,8 @@ export default function CoursePage() {
 
       <iframe
         key={course.slug}
+        ref={frame}
+        onLoad={handleLoad}
         src={course.src}
         title={course.title}
         style={{
