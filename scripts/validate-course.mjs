@@ -67,11 +67,18 @@ const prose = html.replace(/<script>[\s\S]*?<\/script>/g, '').replace(/<(pre|cod
 const text = [...(K.Q||[]).flatMap(q => [q.q, ...q.o, q.e, ...q.w, q.m, q.a]), ...(K.C||[]).flatMap(c => [c[1], c[2]]), prose].join(' ')
 const seen = new Set([...text.matchAll(/(?<![\w-])([A-Z][A-Z0-9]{1,6})(?![\w-])/g)].map(x => x[1]))
 const ignore = new Set(['A','I','II','III','IV','OK','ID','AM','PM','US','UK','EU','HTML','CSS','JSON','URL','PC','HD','TV','CPU','RAM','XS','XL','XXL','ETC','FAQ','NOTE',
-  'SELECT','FROM','WHERE','AND','OR','NOT','AS','BY','ON','INTO','SET','VALUES','INSERT','UPDATE','DELETE','MERGE','CREATE','ALTER','DROP','TABLE','VIEW','TEMP','REPLACE','USING','WHEN','MATCHED','THEN','ORDER','DESC','ASC','OVER','MAX','MIN','SUM','COUNT','GRANT','DENY','WITH','JOIN','LEFT','INNER','NULL','TRUE','FALSE','LIMIT','GROUP','HAVING','COPY','LIKE','IN','IS','IF','END','CASE','ELSE','DISTINCT','UNION','ALL','TOP','REF','CTE'])
+  'SELECT','FROM','WHERE','AND','OR','NOT','AS','BY','ON','INTO','SET','VALUES','INSERT','UPDATE','DELETE','MERGE','CREATE','ALTER','DROP','TABLE','VIEW','TEMP','REPLACE','USING','WHEN','MATCHED','THEN','ORDER','DESC','ASC','OVER','MAX','MIN','SUM','COUNT','GRANT','DENY','WITH','JOIN','LEFT','INNER','NULL','TRUE','FALSE','LIMIT','GROUP','HAVING','COPY','LIKE','IN','IS','IF','END','CASE','ELSE','DISTINCT','UNION','ALL','TOP','REF','CTE','CACHE','REFRESH','VARCHAR','VARIANT','NUMBER','FLOAT','DATE','TIMESTAMP','BOOLEAN','ARRAY','OBJECT','STRING','INT','BIGINT'])
 const patterns = (K.termPatterns || []).map(p => new RegExp('^(?:' + p[0] + ')$'))
 const missing = [...seen].filter(a => !gloss[a] && !ignore.has(a) && !patterns.some(r => r.test(a)) && !Object.keys(gloss).some(k => k.startsWith(a + ' ')))
 if (missing.length) warns.push('acronyms in the text with no glossary entry: ' + missing.sort().join(', '))
 
+
+// Answer-length tell: the correct option (index 0) should not be guessable by being the longest.
+{ const qs = (K.Q||[]).filter(q => Array.isArray(q.o) && q.o.length === 4 && q.o.every(o => typeof o === 'string'))
+  let longest = 0, ratio = 0
+  for (const q of qs) { const c = q.o[0].length, w = q.o.slice(1).map(o => o.length); if (c >= Math.max(...w)) longest++; ratio += c / (w.reduce((a, b) => a + b, 0) / 3) }
+  if (qs.length) { const pct = 100 * longest / qs.length, r = ratio / qs.length
+    if (pct > 40 || r > 1.2) warns.push(`answer-length tell: the correct option is the longest in ${pct.toFixed(0)}% of questions and averages ${r.toFixed(2)}x the wrong options' length (aim for 35% or less and 0.9-1.1x; lengthen the wrong options)`) } }
 for (const w of warns) console.log('warn:', w)
 for (const e of errors) console.log('ERROR:', e)
 console.log(`${file}: ${K.Q.length} questions, ${K.C.length} cards, ${K.S.length} scenarios, ${ddIds.size} deep dives, ${Object.keys(gloss).length} glossary terms; ${errors.length} errors, ${warns.length} warnings`)

@@ -133,11 +133,11 @@ export const TRACKS = [
   {
     slug: 'snowpro-architect',
     kind: 'track',
-    title: 'SnowPro Advanced: Architect (ARA-C01)',
+    title: 'SnowPro Advanced: Architect (ARA-C02)',
     topic: 'Snowflake',
     vendor: 'Snowflake',
     level: 'Advanced',
-    summary: 'Accounts and security, Snowflake architecture, data engineering patterns and performance design at the architect level. Requires SnowPro Core.',
+    summary: 'Accounts and security, Snowflake architecture including Iceberg, sharing and Cortex AI, data engineering patterns and performance and cost design at the architect level. Requires SnowPro Core.',
   },
   {
     slug: 'dbt-analytics-engineer',

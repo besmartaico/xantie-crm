@@ -12,7 +12,7 @@ Companion to learning-question-review.md. Each track was built from the vendor's
 ## Snowflake
 - **SnowPro Core**: re-cut to **COF-C03** (launched 2026-02-16; COF-C02 English retired 2026-05-14). Weights 31/20/18/21/10 agree across four sources quoting Snowflake; the official study-guide page returned errors, so numbered objectives are reconstructed in vendor style rather than quoted. Fee US$175 confirmed on the live page.
 - **SnowPro Advanced: Data Engineer (DEA-C02)**: weights 28/19/14/14/25 from the official English page; objectives from sites quoting the study guide (PDF is behind a login). Question count, minutes, passing and validity from the FAQ and secondary sources.
-- **SnowPro Advanced: Architect**: built as ARA-C01 (25/30/25/20). Snowflake released **ARA-C02** on 2026-12-15 and retires ARA-C01 English on 2027-02-28; the FAQ says difficulty and spec are unchanged, and either version earns the same credential. Passing score 750 and format from secondary sources.
+- **SnowPro Advanced: Architect (ARA-C02)**: re-cut on 2026-12-31 to the new exam. Facts from the official Exam Details tab: 65 questions, 115 minutes, 750/1000 to pass, US$375 (US$300 in India), English and Japanese, SnowPro Core required; four domains at 27/27/20/26 (official table names; the study guide calls the fourth "Performance and Cost Optimization"). Numbered objectives and sub-topics come from a third-party outline that mirrors the official study guide, because the guide itself is behind a registration form. Transition from the official FAQ PDF: ARA-C02 released 2026-12-15, ARA-C01 retires 2027-02-28, Japanese ARA-C02 expected mid-March 2027.
 - **dbt Analytics Engineering Certification**: seven topic areas from study guide v1.12 (dbt Core 1.11). dbt Labs publishes no weights; the track's weights are estimates by sub-topic count. 65 questions, 120 minutes, 65% to pass, US$200 from the official pages.
 
 ## AWS
@@ -21,6 +21,9 @@ Companion to learning-question-review.md. Each track was built from the vendor's
 
 ## Product facts stated from memory
 Writers hedged these in the text with "check the current docs". The most common: Snowflake VARIANT size limit, Snowpipe per-file charge, warehouse scaling-policy timings, Databricks system-table retention, Firehose buffer ranges, Step Functions payload limits, S3 storage-class minimums, Shield Advanced price, Fabric semantic model refresh limits and mirroring storage allowance.
+
+## Answer-length balancing (2026-12-31)
+Jeff found the correct option was usually the longest, so wrong options were lengthened and made more specific across all fifteen quiz files, and padded correct options were trimmed. Target: the correct option is the longest in at most about a third of questions. Both validators (scripts/validate-track.mjs and scripts/validate-course.mjs) now warn when the correct option is the longest in more than 40% of questions or averages more than 1.2x the length of the wrong ones.
 
 ## Engine behaviour worth knowing
 - Progress is saved per signed-in user to the Learning_Progress tab and restored on any device; a device that has never opened a track shows "Start track" on the index card until the track page loads and pulls the account copy.

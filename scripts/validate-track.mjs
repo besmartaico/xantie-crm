@@ -81,6 +81,13 @@ Q.forEach((q, i) => {
   if (!str(q.a, '', 30)) err(`${at}.a (analogy) must be at least 30 characters`)
   if (/\b(all|none) of the above\b/i.test((q.o || []).join(' '))) warn(`${at} uses "all/none of the above"`)
 })
+
+// Answer-length tell: the correct option (index 0) should not be guessable by being the longest.
+{ const qs = (Q||[]).filter(q => Array.isArray(q.o) && q.o.length === 4 && q.o.every(o => typeof o === 'string'))
+  let longest = 0, ratio = 0
+  for (const q of qs) { const c = q.o[0].length, w = q.o.slice(1).map(o => o.length); if (c >= Math.max(...w)) longest++; ratio += c / (w.reduce((a, b) => a + b, 0) / 3) }
+  if (qs.length) { const pct = 100 * longest / qs.length, r = ratio / qs.length
+    if (pct > 40 || r > 1.2) warn(`answer-length tell: the correct option is the longest in ${pct.toFixed(0)}% of questions and averages ${r.toFixed(2)}x the wrong options' length (aim for 35% or less and 0.9-1.1x; lengthen the wrong options)`) } }
 D.forEach(d => {
   const n = perDomain[d.id] || 0
   if (n < 5) err(`domain ${d.id}: only ${n} questions (need at least 5)`)
