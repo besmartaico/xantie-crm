@@ -52,3 +52,6 @@
 @media(max-width:600px){.result div{grid-template-columns:minmax(0,1fr) 70px}.result .bar{grid-column:1/-1;margin:0}}
 .miss{padding:12px 14px;border:1.5px solid var(--line);border-radius:8px;margin:8px 0}
 .miss .q{font-size:17px;margin:4px 0 8px}
+
+.forms{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:8px 0 18px}.forms>div{padding:14px;border:1.5px solid var(--line);border-radius:10px}.forms h4{margin:4px 0 6px}.forms .primary{margin-top:4px}
+.hint{font-size:13px;color:var(--mut);margin:0 0 8px}.res em.paid{color:var(--mut)}

@@ -72,7 +72,7 @@ export const COURSES = [
   },
 ]
 
-const TRACK_SECTIONS = ['Study path', 'Spaced review', 'Mock exam', 'Exam guide', 'Glossary']
+const TRACK_SECTIONS = ['Study path', 'Spaced review', 'Practice exams', 'Exam guide', 'Glossary']
 const TRACK_NOTE = 'Exam outlines, prices and policies change. Confirm them on the official exam page before you book.'
 
 export const TRACKS = [
